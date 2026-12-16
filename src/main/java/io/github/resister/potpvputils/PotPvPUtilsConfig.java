@@ -32,6 +32,16 @@ public class PotPvPUtilsConfig {
 	@Switch(title = "Hit Delay Fix", description = "Removes the delay after missing a hit (useful on servers with 1.7/1.8 combat).", subcategory = "Hit Delay Fix")
 	public boolean hitDelayFix = true;
 
+	@Switch(title = "Block-hit Sprint Reset", description = "On Nexus Players only (nexusplayers.net), on ladders with 1.7 combat: blocking with your sword stops your sprint at once, like on 1.7, instead of a ping later. Letting go sprints again by the normal rules. The server tells the mod when this applies; elsewhere nothing changes.",
+		subcategory = "Hit Delay Fix")
+	public boolean blockHitSprintReset = true;
+
+	// ---------- Server Suggestions ----------
+
+	@Switch(title = "Server Suggestions", description = "Servers can recommend visual settings (for example to turn off the old tooltip style when their resource pack has its own tooltips). You're always asked first: Apply, Not now or Never. Your own settings come back when you leave. Restart the game after turning this on.",
+		subcategory = "Server Suggestions")
+	public boolean serverSuggestions = true;
+
 	// ---------- Server List ----------
 
 	@Switch(title = "Hide Pause Menu Icons", description = "Hides the row of small icon buttons in the pause menu (Report Bugs, Feedback, Player Reporting, mod buttons). The gap they leave is closed.",

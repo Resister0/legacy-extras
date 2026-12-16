@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Minecraft.class)
@@ -29,5 +30,11 @@ public abstract class MinecraftMixin {
 		if (clicked && this.missTime > 0 && this.missTime <= 10 && PotPvPUtils.config != null && PotPvPUtils.config.hitDelayFix) {
 			this.missTime = 0;
 		}
+	}
+
+	// Block-hit sprint reset: a right click with a blocking sword stops the sprint at once, like 1.7
+	@Inject(method = "startUseItem", at = @At("HEAD"))
+	private void potpvputils$blockHitSprint(CallbackInfo ci) {
+		io.github.resister.potpvputils.BlockHitSprint.onUseStart((Minecraft) (Object) this);
 	}
 }

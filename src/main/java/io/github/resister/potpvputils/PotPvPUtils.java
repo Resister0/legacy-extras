@@ -18,11 +18,13 @@ public class PotPvPUtils implements ClientModInitializer {
 		config = PotPvPUtilsConfig.load();
 		Keys.register();
 		io.github.resister.potpvputils.apollo.Apollo.register();
+		io.github.resister.potpvputils.visuals.ServerVisuals.register(); // server suggestions + the block-hit sprint flag
 
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			Keys.tick(minecraft);
 			Freelook.tick();
 			HurtCam.tick();
+			io.github.resister.potpvputils.visuals.ServerVisuals.tick(minecraft);
 			io.github.resister.potpvputils.respack.ClearGlass.tick();
 			io.github.resister.potpvputils.respack.StringColour.tick();
 		});

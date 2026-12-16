@@ -32,6 +32,18 @@ dependencies {
 
 	// Lunar Client edition: no OneConfig. Mod Menu is optional at runtime, only needed to compile ModMenuIntegration.
 	compileOnly("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+
+	// Unit tests for the parts without Minecraft classes (server suggestions: payload checks, per-server memory)
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.14.3'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.14.3'
+}
+
+test {
+	useJUnitPlatform()
+	testLogging {
+		events 'failed'
+		exceptionFormat 'full'
+	}
 }
 
 processResources {

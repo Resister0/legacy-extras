@@ -19,7 +19,15 @@ import net.minecraft.network.chat.Component;
 // Every change is saved right away. Opened from Mod Menu (ModMenuIntegration) or the settings key.
 public class PotPvPConfigScreen extends Screen {
 
-	private static final String[] PAGES = {"General", "Server List", "Packs", "Freelook"};
+	private static final String[] PAGES = {"General", "Server List", "Packs", "Freelook", "Servers"};
+
+	// Servers page: remembered servers (drawn next to their Forget buttons)
+	private record Row(String text, String detail, int x, int y) {
+	}
+
+	private final List<Row> rows = new ArrayList<>();
+	private String rowsNote;
+	private int rowsTop;
 
 	private final Screen parent;
 	private final int page;
@@ -39,6 +47,7 @@ public class PotPvPConfigScreen extends Screen {
 			case "Server List": return "Server List";
 			case "Resource Packs": return "Packs";
 			case "Freelook": return "Freelook";
+			case "Server Suggestions": return "Servers";
 			default: return "General";
 		}
 	}
@@ -49,7 +58,7 @@ public class PotPvPConfigScreen extends Screen {
 		int cx = this.width / 2;
 
 		// Tabs
-		int tabW = 80, tabGap = 4;
+		int tabW = 72, tabGap = 4;
 		int tabsX = cx - (PAGES.length * tabW + (PAGES.length - 1) * tabGap) / 2;
 		for (int i = 0; i < PAGES.length; i++) {
 			int index = i;
@@ -79,9 +88,60 @@ public class PotPvPConfigScreen extends Screen {
 			else if (item instanceof Method m) this.addRenderableWidget(buttonFor(config, m, x, y, colW));
 		}
 
+		if ("Servers".equals(PAGES[this.page])) addServerRows(startY + ((items.size() + 1) / 2) * rowH + 8, colW);
+
 		this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
 				Component.translatable("gui.done"), b -> this.onClose())
 			.bounds(cx - 100, this.height - 28, 200, 20).build());
+	}
+
+	// One row per remembered server: its name, what was chosen, and a Forget button
+	private void addServerRows(int top, int colW) {
+		this.rows.clear();
+		this.rowsNote = null;
+		this.rowsTop = top;
+		io.github.resister.potpvputils.visuals.ServerMemory memory = io.github.resister.potpvputils.visuals.ServerVisuals.memory();
+		List<io.github.resister.potpvputils.visuals.ServerMemory.Entry> entries = memory == null ? List.of() : memory.entries();
+		int left = this.width / 2 - colW - 5;
+		int rowH = 24;
+		int fit = Math.max(0, (this.height - 40 - top) / rowH);
+		if (entries.isEmpty()) {
+			this.rowsNote = "No servers remembered yet. When a server recommends visual settings, you're asked first.";
+		}
+		for (int i = 0; i < entries.size() && i < fit; i++) {
+			io.github.resister.potpvputils.visuals.ServerMemory.Entry e = entries.get(i);
+			int y = top + i * rowH;
+			String what = e.decision() == io.github.resister.potpvputils.visuals.ServerMemory.Decision.NEVER
+				? "Never asks again"
+				: "Uses " + e.settings().size() + (e.settings().size() == 1 ? " suggested setting" : " suggested settings");
+			String name = e.name() == null || e.name().isBlank() ? e.key() : e.name();
+			this.rows.add(new Row(name, what + " (" + e.key() + ")", left, y));
+			String key = e.key();
+			net.minecraft.client.gui.components.Button forget = net.minecraft.client.gui.components.Button.builder(Component.literal("Forget"), b -> {
+					io.github.resister.potpvputils.visuals.ServerVisuals.forget(key);
+					this.minecraft.gui.setScreen(new PotPvPConfigScreen(this.parent, this.page));
+				})
+				.bounds(this.width / 2 + colW + 5 - 60, y, 60, 20)
+				.tooltip(Tooltip.create(Component.literal("Forget your choice for this server: it asks again next time. If its settings are in use right now, yours come back.")))
+				.build();
+			this.addRenderableWidget(forget);
+		}
+		if (entries.size() > fit) this.rowsNote = "and " + (entries.size() - fit) + " more (make the window bigger to see them)";
+	}
+
+	@Override
+	public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		int maxW = 2 * 150 + 10 - 66;
+		for (Row r : this.rows) {
+			graphics.text(this.font, this.font.plainSubstrByWidth(r.text(), maxW), r.x(), r.y(), 0xFFFFFFFF, true);
+			graphics.text(this.font, this.font.plainSubstrByWidth(r.detail(), maxW), r.x(), r.y() + 10, 0xFFAAAAAA, true);
+		}
+		if (this.rowsNote != null) {
+			int y = this.rows.isEmpty() ? this.rowsTop + 6 : this.rows.get(this.rows.size() - 1).y() + 24;
+			String text = this.font.plainSubstrByWidth(this.rowsNote, this.width - 20);
+			graphics.text(this.font, text, this.width / 2 - this.font.width(text) / 2, y, 0xFFAAAAAA, true);
+		}
 	}
 
 	private static String subcategoryOf(Field f) {
