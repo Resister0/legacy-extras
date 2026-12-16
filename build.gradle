@@ -1,0 +1,59 @@
+plugins {
+	// 26.x is unobfuscated: plain fabric-loom, no remapping, no mappings line
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base {
+	archivesName = project.archives_base_name
+}
+version = "${project.version}+mc${project.minecraft_version}"
+group = project.maven_group
+
+repositories {
+	mavenCentral()
+	// Mod Menu, only to compile the Configure button integration (players install Mod Menu themselves)
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'Modrinth'
+				url = 'https://api.modrinth.com/maven'
+			}
+		}
+		filter {
+			includeGroup 'maven.modrinth'
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Lunar Client edition: no OneConfig. Mod Menu is optional at runtime, only needed to compile ModMenuIntegration.
+	compileOnly("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+}
+
+processResources {
+	def version = project.version
+	inputs.property 'version', version
+	filesMatching('fabric.mod.json') {
+		expand 'version': version
+	}
+}
+
+// Minecraft 26.x needs Java 25 
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = 'UTF-8'
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from('LICENSE')
+	from('LICENSE-HitDelayFixMod')
+}

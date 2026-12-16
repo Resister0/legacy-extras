@@ -1,0 +1,18 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "io.github.resister.potpvputils.mixin.optional",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"CustomPayloadTapMixin",
+		"KeyMappingClickMixin",
+		"MobEffectColorMixin",
+		"ParticleColorMixin",
+		"LevelEventColorMixin",
+		"ClearInventoryBlitMixin",
+		"ContainerScreenAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}

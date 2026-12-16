@@ -1,0 +1,206 @@
+package io.github.resister.potpvputils.config;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import io.github.resister.potpvputils.PotPvPUtils;
+import io.github.resister.potpvputils.PotPvPUtilsConfig;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+// Nexus Classic' own settings screen for the Lunar Client edition (no OneConfig there). Built from the annotations on
+// PotPvPUtilsConfig: a tab row (General / Server List / Packs / Freelook) and the settings of the open tab in two
+// columns. Switches and dropdowns are buttons that cycle, numbers are sliders, the description shows when hovering.
+// Every change is saved right away. Opened from Mod Menu (ModMenuIntegration) or the settings key.
+public class PotPvPConfigScreen extends Screen {
+
+	private static final String[] PAGES = {"General", "Server List", "Packs", "Freelook"};
+
+	private final Screen parent;
+	private final int page;
+
+	public PotPvPConfigScreen(Screen parent) {
+		this(parent, 0);
+	}
+
+	private PotPvPConfigScreen(Screen parent, int page) {
+		super(Component.literal("Nexus Classic"));
+		this.parent = parent;
+		this.page = page;
+	}
+
+	private static String pageOf(String subcategory) {
+		switch (subcategory) {
+			case "Server List": return "Server List";
+			case "Resource Packs": return "Packs";
+			case "Freelook": return "Freelook";
+			default: return "General";
+		}
+	}
+
+	@Override
+	protected void init() {
+		PotPvPUtilsConfig config = PotPvPUtils.config;
+		int cx = this.width / 2;
+
+		// Tabs
+		int tabW = 80, tabGap = 4;
+		int tabsX = cx - (PAGES.length * tabW + (PAGES.length - 1) * tabGap) / 2;
+		for (int i = 0; i < PAGES.length; i++) {
+			int index = i;
+			net.minecraft.client.gui.components.Button tab = net.minecraft.client.gui.components.Button.builder(
+					Component.literal(PAGES[i]), b -> this.minecraft.gui.setScreen(new PotPvPConfigScreen(this.parent, index)))
+				.bounds(tabsX + i * (tabW + tabGap), 20, tabW, 20).build();
+			tab.active = i != this.page;
+			this.addRenderableWidget(tab);
+		}
+
+		// Settings of this page, in declaration order; buttons (methods) after the fields
+		List<Object> items = new ArrayList<>();
+		for (Field f : PotPvPUtilsConfig.class.getFields()) {
+			if (PotPvPUtilsConfig.isSetting(f) && PAGES[this.page].equals(pageOf(subcategoryOf(f)))) items.add(f);
+		}
+		for (Method m : PotPvPUtilsConfig.class.getMethods()) {
+			Button b = m.getAnnotation(Button.class);
+			if (b != null && m.getParameterCount() == 0 && PAGES[this.page].equals(pageOf(b.subcategory()))) items.add(m);
+		}
+
+		int startY = 52, rowH = 24, colW = 150;
+		for (int i = 0; i < items.size(); i++) {
+			int x = (i % 2 == 0) ? cx - colW - 5 : cx + 5;
+			int y = startY + (i / 2) * rowH;
+			Object item = items.get(i);
+			if (item instanceof Field f) this.addRenderableWidget(widgetFor(config, f, x, y, colW));
+			else if (item instanceof Method m) this.addRenderableWidget(buttonFor(config, m, x, y, colW));
+		}
+
+		this.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+				Component.translatable("gui.done"), b -> this.onClose())
+			.bounds(cx - 100, this.height - 28, 200, 20).build());
+	}
+
+	private static String subcategoryOf(Field f) {
+		if (f.isAnnotationPresent(Switch.class)) return f.getAnnotation(Switch.class).subcategory();
+		if (f.isAnnotationPresent(Slider.class)) return f.getAnnotation(Slider.class).subcategory();
+		if (f.isAnnotationPresent(Dropdown.class)) return f.getAnnotation(Dropdown.class).subcategory();
+		return "General";
+	}
+
+	private static net.minecraft.client.gui.components.AbstractWidget widgetFor(PotPvPUtilsConfig config, Field f, int x, int y, int w) {
+		Switch sw = f.getAnnotation(Switch.class);
+		if (sw != null) {
+			net.minecraft.client.gui.components.Button button = net.minecraft.client.gui.components.Button.builder(
+					switchLabel(sw.title(), get(config, f)), b -> {
+						boolean now = !(Boolean) get(config, f);
+						config.setOption(f.getName(), now);
+						b.setMessage(switchLabel(sw.title(), now));
+					})
+				.bounds(x, y, w, 20).tooltip(Tooltip.create(Component.literal(sw.description()))).build();
+			return button;
+		}
+		Dropdown dd = f.getAnnotation(Dropdown.class);
+		if (dd != null) {
+			return net.minecraft.client.gui.components.Button.builder(
+					Component.literal(dd.title() + ": " + get(config, f)), b -> {
+						String[] options = dd.options();
+						String current = String.valueOf(get(config, f));
+						int index = 0;
+						for (int i = 0; i < options.length; i++) if (options[i].equals(current)) index = i;
+						String next = options[(index + 1) % options.length];
+						config.setOption(f.getName(), next);
+						b.setMessage(Component.literal(dd.title() + ": " + next));
+					})
+				.bounds(x, y, w, 20).tooltip(Tooltip.create(Component.literal(dd.description()))).build();
+		}
+		Slider sl = f.getAnnotation(Slider.class);
+		SettingSlider slider = new SettingSlider(config, f, sl, x, y, w);
+		slider.setTooltip(Tooltip.create(Component.literal(sl.description())));
+		return slider;
+	}
+
+	private static net.minecraft.client.gui.components.Button buttonFor(PotPvPUtilsConfig config, Method m, int x, int y, int w) {
+		Button b = m.getAnnotation(Button.class);
+		return net.minecraft.client.gui.components.Button.builder(Component.literal(b.title()), btn -> {
+				try {
+					m.invoke(config);
+				} catch (ReflectiveOperationException e) {
+					PotPvPUtils.LOGGER.warn("Nexus Classic: {} failed ({})", b.title(), e.toString());
+				}
+				// Values may have changed (e.g. Reset Hurt Camera): redraw the page
+				net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+				if (mc.gui.screen() instanceof PotPvPConfigScreen screen) mc.gui.setScreen(new PotPvPConfigScreen(screen.parent, screen.page));
+			})
+			.bounds(x, y, w, 20).tooltip(Tooltip.create(Component.literal(b.description()))).build();
+	}
+
+	private static Component switchLabel(String title, Object value) {
+		return Component.literal(title + ": " + (Boolean.TRUE.equals(value) ? "ON" : "OFF"));
+	}
+
+	private static Object get(PotPvPUtilsConfig config, Field f) {
+		try {
+			return f.get(config);
+		} catch (IllegalAccessException e) {
+			return null;
+		}
+	}
+
+	@Override
+	public void onClose() {
+		if (PotPvPUtils.config != null) PotPvPUtils.config.save();
+		this.minecraft.gui.setScreen(this.parent);
+	}
+
+	// Number setting: 0..1 slider mapped to min..max, rounded to the step
+	private static final class SettingSlider extends AbstractSliderButton {
+		private final PotPvPUtilsConfig config;
+		private final Field field;
+		private final Slider info;
+
+		SettingSlider(PotPvPUtilsConfig config, Field field, Slider info, int x, int y, int w) {
+			super(x, y, w, 20, Component.empty(), toSlider(info, number(config, field)));
+			this.config = config;
+			this.field = field;
+			this.info = info;
+			this.updateMessage();
+		}
+
+		private static double number(PotPvPUtilsConfig config, Field field) {
+			Object v = get(config, field);
+			return v instanceof Number n ? n.doubleValue() : 0.0;
+		}
+
+		private static double toSlider(Slider info, double v) {
+			double range = info.max() - info.min();
+			return range <= 0 ? 0.0 : Math.max(0.0, Math.min(1.0, (v - info.min()) / range));
+		}
+
+		private double current() {
+			double v = info.min() + this.value * (info.max() - info.min());
+			double step = info.step() > 0 ? info.step() : 1.0;
+			v = Math.round(v / step) * step;
+			return Math.max(info.min(), Math.min(info.max(), v));
+		}
+
+		@Override
+		protected void updateMessage() {
+			if (this.info == null) return; // called by the super constructor before our fields are set
+			double v = current();
+			String text = (this.field.getType() == int.class) ? String.valueOf((int) Math.round(v))
+				: String.format(Locale.ROOT, info.step() < 1 ? "%.1f" : "%.0f", v);
+			this.setMessage(Component.literal(info.title() + ": " + text));
+		}
+
+		@Override
+		protected void applyValue() {
+			double v = current();
+			Object boxed = (this.field.getType() == int.class) ? (Object) (int) Math.round(v) : (Object) (float) v;
+			this.config.setOption(this.field.getName(), boxed);
+		}
+	}
+}

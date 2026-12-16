@@ -1,0 +1,29 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "io.github.resister.potpvputils.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BlockStateBaseMixin",
+		"CameraMixin",
+		"EntityMixin",
+		"FolderRepositorySourceMixin",
+		"GameRendererMixin",
+		"GuiGraphicsExtractorMixin",
+		"GuiMixin",
+		"JoinMultiplayerScreenAccessor",
+		"JoinMultiplayerScreenMixin",
+		"MinecraftMixin",
+		"MinecraftReloadMixin",
+		"MouseHandlerAccessor",
+		"OnlineServerEntryMixin",
+		"PackAccessor",
+		"PackSelectionModelAccessor",
+		"PackSelectionScreenAccessor",
+		"SDLEventHandlerMixin",
+		"ScreenEscapeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	}
+}
