@@ -13,10 +13,11 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-// Nexus Classic' own settings screen for the Lunar Client edition (no OneConfig there). Built from the annotations on
-// PotPvPUtilsConfig: a tab row (General / Server List / Packs / Freelook) and the settings of the open tab in two
-// columns. Switches and dropdowns are buttons that cycle, numbers are sliders, the description shows when hovering.
-// Every change is saved right away. Opened from Mod Menu (ModMenuIntegration) or the settings key.
+// Nexus Classic's own settings screen, on every client (on OneClient the right shift page shows the same settings
+// too). Built from the annotations on PotPvPUtilsConfig: a tab row (General / Server List / Packs / Freelook / Servers)
+// and the settings of the open tab in two columns. Switches and dropdowns are buttons that cycle, numbers are sliders,
+// the description shows when hovering. Every change is saved right away. Opened from Mod Menu (ModMenuIntegration),
+// the settings key, or the OneConfig page's "More" button.
 public class PotPvPConfigScreen extends Screen {
 
 	private static final String[] PAGES = {"General", "Server List", "Packs", "Freelook", "Servers"};
@@ -36,6 +37,12 @@ public class PotPvPConfigScreen extends Screen {
 		this(parent, 0);
 	}
 
+	// Open on a tab by its name ("Servers"...); unknown = the first tab
+	public static PotPvPConfigScreen onPage(Screen parent, String name) {
+		for (int i = 0; i < PAGES.length; i++) if (PAGES[i].equals(name)) return new PotPvPConfigScreen(parent, i);
+		return new PotPvPConfigScreen(parent, 0);
+	}
+
 	private PotPvPConfigScreen(Screen parent, int page) {
 		super(Component.literal("Nexus Classic"));
 		this.parent = parent;
@@ -47,7 +54,8 @@ public class PotPvPConfigScreen extends Screen {
 			case "Server List": return "Server List";
 			case "Resource Packs": return "Packs";
 			case "Freelook": return "Freelook";
-			case "Server Suggestions": return "Servers";
+			case "Server Suggestions":
+			case "Lunar Features": return "Servers";
 			default: return "General";
 		}
 	}
@@ -72,7 +80,10 @@ public class PotPvPConfigScreen extends Screen {
 		// Settings of this page, in declaration order; buttons (methods) after the fields
 		List<Object> items = new ArrayList<>();
 		for (Field f : PotPvPUtilsConfig.class.getFields()) {
-			if (PotPvPUtilsConfig.isSetting(f) && PAGES[this.page].equals(pageOf(subcategoryOf(f)))) items.add(f);
+			if (!PotPvPUtilsConfig.isSetting(f) || !PAGES[this.page].equals(pageOf(subcategoryOf(f)))) continue;
+			// e.g. the Cooldowns position: with OneConfig the HUD editor places it
+			if (PotPvPUtils.oneConfigHud && PotPvPUtilsConfig.withoutOneConfigOnly(f)) continue;
+			items.add(f);
 		}
 		for (Method m : PotPvPUtilsConfig.class.getMethods()) {
 			Button b = m.getAnnotation(Button.class);

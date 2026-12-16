@@ -6,7 +6,7 @@ Old-animation mods like [Animatium](https://modrinth.com/mod/animatium) bring ba
 fills in the rest of what PvP players miss from 1.7/1.8, until those mods cover it themselves. Every part can be turned
 off on its own.
 
-**Minecraft 26.3 · Fabric · client only**
+**Minecraft 26.3 · Fabric · client only · one jar for Lunar Client, Fabric (+ Mod Menu) and OneClient**
 
 ## What it does
 
@@ -16,6 +16,12 @@ off on its own.
   the moment you click, like on 1.7, instead of a ping later. Let go and you sprint again by the normal rules (sprint key
   or toggle sprint: at once; W only: after your next W tap). Only on `nexusplayers.net` and `mc.nexusplayers.net`, and
   only when the server says your current ladder uses 1.7 block-hitting; everywhere else nothing changes.
+- **Q While Eating (1.7)** (Nexus Players only): on ladders with 1.7 combat, dropping one item (Q) while eating or
+  drinking gives one step at full walking speed, like on 1.7/1.8: spam Q while eating to move a little faster (never
+  sprint speed, every Q costs an item). Keep right click held and you eat on; let go after a Q and the eating ends
+  without the food, like on 1.7/1.8. No sprinting while eating or drinking there. On by default; only on
+  `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your current ladder has it (a server
+  without the flag = off); everywhere else nothing changes. Works next to OverflowAnimations' hit/mine while eating.
 - **Hurt Camera slider:** how much the screen shakes when you take damage (vanilla is 14, 0 turns it off).
 
 **Potions**
@@ -27,14 +33,15 @@ off on its own.
 - **OptiFine 1.7 Options Menu:** the options screen laid out like OptiFine 1.7/1.8, so your clicks land where they always did.
 - **1.8 Escape:** Escape inside Options goes straight back to the game.
 - **Keep Menus Open on World Change:** the menu you had open comes back after a server moves you to another world.
-- **Tidier pause menu:** hides the row of small icon buttons, and can move the Server Links button out of the way.
+- **Tidier pause menu:** hides the row of small icon buttons, can move the Server Links button out of the way, and can
+  add a **Server List** button on servers (on by default on OneClient; Lunar Client's pause menu has its own).
 - **Clear Inventory:** see-through inventory and chest backgrounds, whatever pack you use.
 - **Drag to Reorder Servers** in the multiplayer list.
 
 **Freelook**
 - Look around without turning (default key Left Alt): hold or toggle, perspective, sensitivity, invert or lock up/down.
 
-**Resource packs** (the pack manager is off by default, since Lunar Client has its own)
+**Resource packs** (the pack manager is off by default, since Lunar Client has its own; on by default on OneClient)
 - Pack Manager with folders, search, drag and drop, dropping pack files in, shift-click to delete, and the 1.8 pack freeze.
 - Pack Converter: turns 1.7/1.8 packs into 26.3 packs on your PC (your old packs stay as they are).
 - Clear Glass, bright String Colour for tripwire traps.
@@ -48,8 +55,9 @@ off on its own.
 - Nexus Classic settings, **Servers** page: every remembered server with **Forget**, and the switch to turn suggestions off.
 
 **Server features (Lunar's Apollo)**
-- Shows waypoints and notifications from servers that use Lunar's Apollo, for players who aren't on Lunar Client.
-  Off by default, since Lunar Client already shows them.
+- Shows waypoints, notifications and ability cooldowns from servers that use Lunar's Apollo, for players who aren't on
+  Lunar Client. Off by default, since Lunar Client already shows them; on by default on OneClient. The cooldowns are an
+  element of OneClient's HUD editor there; elsewhere you place them with two sliders (Servers page).
 
 ## Install
 
@@ -60,7 +68,22 @@ You need **Minecraft 26.3**, the **Fabric Loader** and **[Fabric API](https://mo
   and Fabric API into your `mods` folder.
 - **Lunar Client:** version selector → 26.3 → Fabric add-on → add this jar and Fabric API.
 
+- **OneClient:** add the jar to your 26.3 Fabric instance's mods (OneClient already has Fabric API and OneConfig).
+
 **Settings:** Mod Menu → Nexus Classic → Configure, or bind **Open Nexus Classic Settings** in Options → Controls.
+
+**What you get on each client** (the same jar; it looks for OneConfig when the game starts):
+
+| | Lunar Client | Fabric (+ Mod Menu) | OneClient |
+|---|---|---|---|
+| Settings | Nexus Classic's own screen (settings key) | own screen (Mod Menu's Configure, or the key) | the right shift menu → Nexus Classic, **and** the own screen (Mod Menu or the key) |
+| Keys (Freelook, settings, hide waypoints) | Options → Controls | Options → Controls | Options → Controls |
+| Server cooldowns | Lunar shows its own | drawn by the mod, placed with two sliders | an element in Edit HUD ("Cooldowns") |
+| Defaults that differ | pack manager, Server List button and Apollo features off | the same as Lunar | pack manager, Server List button and Apollo features on |
+
+All of them save to the same file, `config/potpvputils.json`, so a player who moves their settings file between
+clients keeps everything. Coming from the old OneClient-only "PotPvP Utils" (1.0.21)? Its settings, including the
+Freelook key, are taken over on the first start.
 
 If you also use your client's own Freelook or pack organizer, turn one of the two off so they don't fight.
 
@@ -96,7 +119,9 @@ most 8 KB:
   a game on the same address can suggest different things.
 - Send it after the player joined (a second or two later is fine). Sending the same message again does nothing; a
   changed list asks the player again. The client never answers.
-- `combat` is used only on Nexus Players' own addresses (Block-hit Sprint Reset) and ignored everywhere else.
+- `combat` (optional): `{"blockingEndsSprint": true, "legacyEatDrop": true}`, the player's current ladder's 1.7 rules.
+  Used only on Nexus Players' own addresses (Block-hit Sprint Reset, Q While Eating) and ignored everywhere else; a
+  missing flag means off.
 
 Sending it from a Paper plugin:
 
@@ -138,6 +163,8 @@ MIT, see [LICENSE](LICENSE). The Hit Delay Fix is based on HitDelayFix by AuraSi
 
 Server suggestions can change OverflowAnimations' settings (Polyfrost, GPL-3.0 with a linking exception, configured
 through OneConfig, LGPL-3.0) when it is installed: Nexus Classic finds its settings by reflection at runtime and contains
-none of its or OneConfig's code; without it the feature simply leaves its options out.
+none of its or OneConfig's code; without it the feature simply leaves its options out. On OneClient, Nexus Classic uses
+OneConfig's public API (LGPL-3.0) for its settings page and HUD element; OneConfig isn't packed into the jar, the mod
+only uses it when the player's client already has it.
 
 Not affiliated with Mojang, Microsoft, Lunar Client, Animatium, OverflowAnimations or Polyfrost.

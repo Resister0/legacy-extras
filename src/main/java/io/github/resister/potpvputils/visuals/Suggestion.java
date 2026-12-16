@@ -26,11 +26,12 @@ import com.google.gson.JsonParser;
 // v (required, 1 or higher: unknown fields of a newer version are ignored), settings (required, may be empty = "nothing
 // suggested here", which undoes an earlier server's settings), name / scope / note optional. Every setting must be on the
 // whitelist with an allowed value; anything else is skipped.
-// Optional "combat": {"blockingEndsSprint": true} = the player's current combat profile counts a sword block as the end
-// of a sprint. Only used on Nexus Players' own addresses (NexusAddress); a server resends the whole message when
-// that changes. No Minecraft classes, so it's unit-tested on its own.
+// Optional "combat": {"blockingEndsSprint": true, "legacyEatDrop": true} = the player's current combat profile counts a
+// sword block as the end of a sprint, and has the 1.7 "Q while eating" rules (#1337). Only used on Nexus Players' own
+// addresses (NexusAddress); a server resends the whole message when that changes. A missing flag = off.
+// No Minecraft classes, so it's unit-tested on its own.
 public record Suggestion(String name, String scope, String note, Map<String, Object> settings, List<String> skipped,
-	Boolean blockingEndsSprint) {
+	Boolean blockingEndsSprint, Boolean legacyEatDrop) {
 
 	public static final int MAX_BYTES = 8192;
 	public static final int MAX_SETTINGS = 48;
@@ -90,15 +91,21 @@ public record Suggestion(String name, String scope, String note, Map<String, Obj
 				accepted.put(id, value);
 			}
 		}
-		Boolean blockingEndsSprint = null;
+		Boolean blockingEndsSprint = null, legacyEatDrop = null;
 		JsonElement combat = json.get("combat");
 		if (combat != null && combat.isJsonObject()) {
-			JsonElement b = combat.getAsJsonObject().get("blockingEndsSprint");
-			if (b != null && b.isJsonPrimitive() && b.getAsJsonPrimitive().isBoolean()) blockingEndsSprint = b.getAsBoolean();
+			blockingEndsSprint = flag(combat.getAsJsonObject(), "blockingEndsSprint");
+			legacyEatDrop = flag(combat.getAsJsonObject(), "legacyEatDrop");
 		}
 		return new Suggestion(nullIfBlank(clean(string(json, "name", 200), MAX_NAME)), scope,
 			nullIfBlank(clean(string(json, "note", 1000), MAX_NOTE)), Collections.unmodifiableMap(accepted), List.copyOf(skipped),
-			blockingEndsSprint);
+			blockingEndsSprint, legacyEatDrop);
+	}
+
+	// A true/false flag in the "combat" object; anything else (missing, a string...) = null
+	private static Boolean flag(JsonObject combat, String key) {
+		JsonElement b = combat.get(key);
+		return b != null && b.isJsonPrimitive() && b.getAsJsonPrimitive().isBoolean() ? b.getAsBoolean() : null;
 	}
 
 	// Nothing to apply here (an empty list, or nothing that passed the checks)

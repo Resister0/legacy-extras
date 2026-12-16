@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import io.github.resister.potpvputils.BlockHitSprint;
+import io.github.resister.potpvputils.LegacyUse;
 import io.github.resister.potpvputils.PotPvPUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -27,7 +27,7 @@ import net.minecraft.resources.Identifier;
 // player is asked once per server (Apply / Not now / Never), and Apply is remembered and used on every later join. The
 // player's own values are written down first (ServerMemory "active") and put back when leaving, also after a crash. Nothing
 // is ever changed without the player's yes, and nothing is ever sent back to the server (it can't tell what was chosen).
-// The same message carries the block-hit sprint flag (BlockHitSprint).
+// The same message carries the combat flags (LegacyUse: block-hit sprint reset, Q while eating).
 public final class ServerVisuals {
 
 	public static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("nexusclassic", "visuals");
@@ -97,7 +97,7 @@ public final class ServerVisuals {
 
 	// Left the server or moved on: the player's own values come back, the block-hit flag waits for the next server
 	public static void leave() {
-		BlockHitSprint.reset();
+		LegacyUse.reset();
 		pending = null;
 		lastHandled = null;
 		warnedThisConnection = false;
@@ -116,7 +116,7 @@ public final class ServerVisuals {
 			warnOnce("a suggestion was ignored: " + e.getMessage());
 			return;
 		}
-		BlockHitSprint.setServerFlag(s.blockingEndsSprint());
+		LegacyUse.setServerFlags(s.blockingEndsSprint(), s.legacyEatDrop());
 		if (PotPvPUtils.config == null || !PotPvPUtils.config.serverSuggestions || memory == null) return;
 		String address = address();
 		if (address == null) return; // single player / LAN

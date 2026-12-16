@@ -23,6 +23,8 @@ repositories {
 			includeGroup 'maven.modrinth'
 		}
 	}
+	// OneConfig (OneClient's right shift menu and HUD editor), only to compile the optional OneClient support
+	maven { url = 'https://repo.polyfrost.org/releases' }
 }
 
 dependencies {
@@ -30,8 +32,19 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Lunar Client edition: no OneConfig. Mod Menu is optional at runtime, only needed to compile ModMenuIntegration.
+	// Mod Menu is optional at runtime, only needed to compile ModMenuIntegration.
 	compileOnly("maven.modrinth:modmenu:${project.modmenu_version}") { transitive = false }
+
+	// OneConfig is optional at runtime too: OneClient ships it (and Kotlin). Only the classes in the oneconfig package use
+	// it, and they're only loaded when OneConfig is there (OneConfigSupport). Not transitive: OneConfig pulls in dozens
+	// of libraries (Compose, Hypixel API...) we don't need to compile.
+	compileOnly("org.polyfrost.oneconfig:${project.minecraft_version}-fabric:${project.oneconfig_version}") { transitive = false }
+	['config', 'config-impl', 'hud', 'ui', 'utils', 'events'].each { module ->
+		compileOnly("org.polyfrost.oneconfig:${module}:${project.oneconfig_version}") { transitive = false }
+		testImplementation("org.polyfrost.oneconfig:${module}:${project.oneconfig_version}") { transitive = false }
+	}
+	compileOnly "org.jetbrains.kotlin:kotlin-stdlib:${project.kotlin_version}"
+	testImplementation "org.jetbrains.kotlin:kotlin-stdlib:${project.kotlin_version}"
 
 	// Unit tests for the parts without Minecraft classes (server suggestions: payload checks, per-server memory)
 	testImplementation 'org.junit.jupiter:junit-jupiter:5.14.3'
@@ -54,7 +67,7 @@ processResources {
 	}
 }
 
-// Minecraft 26.x needs Java 25 
+// Minecraft 26.x needs Java 25
 tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = 'UTF-8'
 	it.options.release = 25

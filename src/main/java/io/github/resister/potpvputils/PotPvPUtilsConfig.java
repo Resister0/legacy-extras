@@ -16,12 +16,14 @@ import io.github.resister.potpvputils.config.Button;
 import io.github.resister.potpvputils.config.Dropdown;
 import io.github.resister.potpvputils.config.Slider;
 import io.github.resister.potpvputils.config.Switch;
+import io.github.resister.potpvputils.config.WithoutOneConfig;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.CameraType;
 
-// Lunar Client edition: no OneConfig. Everything here shows up in Nexus Classic' own settings screen (PotPvPConfigScreen,
-// opened from Mod Menu or the "Open Nexus Classic Settings" key) and is saved to config/potpvputils.json.
-// Same fields and annotation attributes as the OneClient edition (own annotations in .config), so features are shared.
+// Every Nexus Classic setting, saved to config/potpvputils.json: the one settings store on every client. Shown in Nexus
+// Classic's own settings screen (PotPvPConfigScreen: Mod Menu or the "Open Nexus Classic Settings" key) everywhere, and
+// on OneClient also on the right shift (OneConfig) page, which reads and writes these same fields (oneconfig package).
+// Field names are the same as in the old OneClient edition (1.0.21), so its saved values carry over (importOldSettings).
 public class PotPvPUtilsConfig {
 
 	// Vanilla Minecraft's hurt camera strength
@@ -36,6 +38,10 @@ public class PotPvPUtilsConfig {
 		subcategory = "Hit Delay Fix")
 	public boolean blockHitSprintReset = true;
 
+	@Switch(title = "Q While Eating (1.7)", description = "On Nexus Players only (nexusplayers.net), on ladders with 1.7 combat: dropping one item (Q) while eating or drinking gives one step at full walking speed, like on 1.7/1.8; keep right click held and you eat on. Let go after a Q and the eating ends without the food, like 1.7/1.8. No sprinting while eating or drinking there. The server tells the mod when this applies; elsewhere nothing changes.",
+		subcategory = "Hit Delay Fix")
+	public boolean legacyEatDrop = true;
+
 	// ---------- Server Suggestions ----------
 
 	@Switch(title = "Server Suggestions", description = "Servers can recommend visual settings (for example to turn off the old tooltip style when their resource pack has its own tooltips). You're always asked first: Apply, Not now or Never. Your own settings come back when you leave. Restart the game after turning this on.",
@@ -44,7 +50,11 @@ public class PotPvPUtilsConfig {
 
 	// ---------- Server List ----------
 
-	@Switch(title = "Hide Pause Menu Icons", description = "Hides the row of small icon buttons in the pause menu (Report Bugs, Feedback, Player Reporting, mod buttons). The gap they leave is closed.",
+	@Switch(title = "Server List Button", description = "Adds a Server List button to the pause menu on servers, to switch servers without going to the title screen. Lunar Client's pause menu has its own, so it's off there by default; on OneClient it's on.",
+		subcategory = "Server List")
+	public boolean serverListButton = false;
+
+	@Switch(title = "Hide Pause Menu Icons", description = "Hides the row of small icon buttons in the pause menu (Report Bugs, Feedback, Player Reporting, mod buttons). The Server List button takes their place on servers; otherwise the gap they leave is closed.",
 		subcategory = "Server List")
 	public boolean hidePauseIcons = true;
 
@@ -92,7 +102,7 @@ public class PotPvPUtilsConfig {
 
 	// ---------- Resource Packs ----------
 
-	@Switch(title = "Pack Manager", description = "Use Nexus Classic's resource pack screen (folders, search, drag and drop, shift-delete, transparent background). Off by default because Lunar Client has its own pack organizer; turn it on if you prefer this one (it replaces the pack screen) or don't play on Lunar.",
+	@Switch(title = "Pack Manager", description = "Use Nexus Classic's resource pack screen (folders, search, drag and drop, shift-delete, transparent background). Off by default because Lunar Client has its own pack organizer (on by default on OneClient); turn it on if you prefer this one (it replaces the pack screen).",
 		subcategory = "Resource Packs")
 	public boolean packManager = false;
 
@@ -145,7 +155,7 @@ public class PotPvPUtilsConfig {
 
 	// ---------- Freelook ----------
 
-	@Switch(title = "Freelook", description = "Turn freelook on or off. The key is in Options > Controls > Key Binds (default Left Alt). If you use Lunar Client's own Freelook mod, turn one of them off so they don't fight.", subcategory = "Freelook")
+	@Switch(title = "Freelook", description = "Turn freelook on or off. The key is in Options > Controls > Key Binds (default Left Alt). If you use Lunar Client's or OneClient's own Freelook mod, turn one of them off so they don't fight.", subcategory = "Freelook")
 	public boolean freelookEnabled = true;
 
 	@Dropdown(title = "Key Behaviour", description = "Hold the key, or press it once to turn freelook on and again to turn it off.",
@@ -166,17 +176,32 @@ public class PotPvPUtilsConfig {
 	@Switch(title = "Lock Up/Down", description = "Only look left and right while freelooking.", subcategory = "Freelook")
 	public boolean lockPitch = false;
 
-	// Lunar Features: off by default (Lunar Client has these itself), for using this edition on other clients
-	@Switch(title = "Server Waypoints", description = "Shows waypoints from servers that use Lunar's Apollo (box on the block, name and distance), like on Lunar Client. Off by default since Lunar Client already shows them; turn on if you use this mod on another client. Restart the game after turning it on.",
+	// Lunar Features: what servers send Lunar Client (Apollo), for players on other clients. Off by default (Lunar Client
+	// shows these itself); on by default when OneConfig is there (OneClient), like the old OneClient edition.
+	@Switch(title = "Server Waypoints", description = "Shows waypoints from servers that use Lunar's Apollo (box on the block, name and distance), like on Lunar Client. Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
 		subcategory = "Lunar Features")
 	public boolean apolloWaypoints = false;
 
 	@Switch(title = "Hide Spawn Waypoint", description = "Don't show the server's \"Spawn\" waypoint.", subcategory = "Lunar Features")
 	public boolean apolloHideSpawn = false;
 
-	@Switch(title = "Server Notifications", description = "Shows Apollo notifications from the server as pop-ups (top right). Off by default since Lunar Client already shows them. Restart the game after turning it on.",
+	@Switch(title = "Server Notifications", description = "Shows Apollo notifications from the server as pop-ups (top right). Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
 		subcategory = "Lunar Features")
 	public boolean apolloNotifications = false;
+
+	@Switch(title = "Server Cooldowns", description = "Shows ability cooldowns servers send for Lunar Client (item icon and time left). On OneClient, move it in Edit HUD (Cooldowns); elsewhere with the two Cooldowns position sliders. Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
+		subcategory = "Lunar Features")
+	public boolean apolloCooldowns = false;
+
+	@WithoutOneConfig
+	@Slider(title = "Cooldowns Left/Right", description = "Where the cooldowns sit across the screen, in percent (50 = centre).",
+		subcategory = "Lunar Features", min = 0, max = 100, step = 1)
+	public int cooldownsX = 50;
+
+	@WithoutOneConfig
+	@Slider(title = "Cooldowns Up/Down", description = "Where the cooldowns sit down the screen, in percent (0 = top, 100 = bottom).",
+		subcategory = "Lunar Features", min = 0, max = 100, step = 1)
+	public int cooldownsY = 65;
 
 	// ---------- Hurt Camera ----------
 
@@ -205,6 +230,22 @@ public class PotPvPUtilsConfig {
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+	// Set by OneConfigSupport on OneClient: after every save, so the right shift page shows the same values
+	public static volatile Runnable onSaved;
+
+	// Saved alongside the settings: the old OneClient edition's settings were looked for once (importOldSettings)
+	static final String IMPORTED_KEY = "importedOldSettings";
+	private boolean importedOldSettings;
+
+	// Settings that are on by default when OneConfig is there (OneClient), as in the old OneClient edition (1.0.21).
+	// Lunar Client has its own pause menu Multiplayer button, pack organizer and Apollo, so they're off there.
+	public static final String[] ONECONFIG_DEFAULTS_ON = {"serverListButton", "packManager", "apolloWaypoints", "apolloNotifications", "apolloCooldowns"};
+
+	// The old OneClient edition's key binds (OneConfig binds, "keyCodes" like "key.keyboard.b"), moved to the normal
+	// key binds on the first tick (Keys.importOldKeys). Null = nothing to move.
+	public static String oldFreelookKey;
+	public static String oldHideWaypointsKey;
+
 	private static Path file() {
 		return FabricLoader.getInstance().getConfigDir().resolve("potpvputils.json");
 	}
@@ -215,30 +256,125 @@ public class PotPvPUtilsConfig {
 			&& (f.isAnnotationPresent(Switch.class) || f.isAnnotationPresent(Slider.class) || f.isAnnotationPresent(Dropdown.class));
 	}
 
-	public static PotPvPUtilsConfig load() {
+	// A setting that only matters without OneConfig (hidden on OneClient)
+	public static boolean withoutOneConfigOnly(Field f) {
+		return f.isAnnotationPresent(WithoutOneConfig.class);
+	}
+
+	public static PotPvPUtilsConfig load(boolean oneConfig) {
+		FabricLoader loader = FabricLoader.getInstance();
+		return load(file(), loader.getGameDir(), oneConfig);
+	}
+
+	// path = our file; gameDir = where OneConfig keeps its profiles (the old OneClient edition's file may be there)
+	static PotPvPUtilsConfig load(Path path, Path gameDir, boolean oneConfig) {
 		PotPvPUtilsConfig config = new PotPvPUtilsConfig();
-		Path path = file();
-		if (Files.exists(path)) {
-			try (Reader reader = Files.newBufferedReader(path)) {
-				JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
-				for (Field f : PotPvPUtilsConfig.class.getFields()) {
-					if (!isSetting(f) || !json.has(f.getName())) continue;
-					JsonElement value = json.get(f.getName());
-					try {
-						f.set(config, GSON.fromJson(value, f.getType()));
-					} catch (Exception e) {
-						// Wrong type in the file: keep the default
-					}
-				}
-			} catch (Exception e) {
-				PotPvPUtils.LOGGER.warn("Nexus Classic: couldn't read {}, using defaults ({})", path, e.toString());
+		JsonObject ours = read(path);
+		JsonObject old = null;
+		boolean imported = ours != null && ours.has(IMPORTED_KEY) && ours.get(IMPORTED_KEY).isJsonPrimitive()
+			&& ours.get(IMPORTED_KEY).getAsBoolean();
+		if (!imported) {
+			Path oldFile = oldOneClientFile(gameDir);
+			if (oldFile != null && !sameFile(oldFile, path)) old = read(oldFile);
+			if (old != null) PotPvPUtils.LOGGER.info("Nexus Classic: taking over the settings of the old OneClient edition from {}", oldFile);
+		}
+		if (oneConfig) {
+			for (String name : ONECONFIG_DEFAULTS_ON) {
+				if ((ours == null || !ours.has(name)) && (old == null || !old.has(name))) config.setField(name, true);
 			}
 		}
-		config.save();
+		if (ours != null) config.apply(ours);
+		if (old != null) config.apply(old); // the file the player last used on OneClient wins, once
+		if (!imported) {
+			// The old edition kept its key binds in the same file (on OneClient without a profile it IS our file)
+			JsonObject keys = old != null ? old : ours;
+			if (keys != null) {
+				oldFreelookKey = oneConfigKey(keys, "freelookKey");
+				oldHideWaypointsKey = oneConfigKey(keys, "apolloHideKey");
+			}
+		}
+		config.importedOldSettings = true;
+		config.save(path);
 		return config;
 	}
 
-	public void save() {
+	// The old OneClient edition saved with OneConfig: to config/potpvputils.json without a OneConfig profile (the same
+	// file as ours, same field names, so nothing to do), or to profiles/<active profile>/potpvputils.json with one.
+	static Path oldOneClientFile(Path gameDir) {
+		if (gameDir == null) return null;
+		JsonObject profiles = read(gameDir.resolve("oneconfig").resolve("profiles.json"));
+		if (profiles == null || !profiles.has("activeProfile") || !profiles.get("activeProfile").isJsonPrimitive()) return null;
+		String profile = profiles.get("activeProfile").getAsString().trim();
+		if (profile.isEmpty() || profile.contains("/") || profile.contains("\\") || profile.contains("..")) return null;
+		Path file = gameDir.resolve("profiles").resolve(profile).resolve("potpvputils.json");
+		return Files.isRegularFile(file) ? file : null;
+	}
+
+	// A OneConfig key bind as saved by OneConfig: {"class": "...", "keyCodes": ["key.keyboard.b"]}. One plain key only.
+	static String oneConfigKey(JsonObject json, String name) {
+		try {
+			JsonElement e = json.get(name);
+			if (e == null || !e.isJsonObject()) return null;
+			JsonElement codes = e.getAsJsonObject().get("keyCodes");
+			if (codes == null || !codes.isJsonArray() || codes.getAsJsonArray().size() != 1) return null;
+			String key = codes.getAsJsonArray().get(0).getAsString();
+			return key.startsWith("key.keyboard.") || key.startsWith("key.mouse.") ? key : null;
+		} catch (RuntimeException ex) {
+			return null;
+		}
+	}
+
+	private static boolean sameFile(Path a, Path b) {
+		try {
+			return Files.exists(a) && Files.exists(b) && Files.isSameFile(a, b);
+		} catch (Exception e) {
+			return a.toAbsolutePath().normalize().equals(b.toAbsolutePath().normalize());
+		}
+	}
+
+	private static JsonObject read(Path path) {
+		if (path == null || !Files.isRegularFile(path)) return null;
+		try (Reader reader = Files.newBufferedReader(path)) {
+			JsonElement root = JsonParser.parseReader(reader);
+			return root.isJsonObject() ? root.getAsJsonObject() : null;
+		} catch (Exception e) {
+			PotPvPUtils.LOGGER.warn("Nexus Classic: couldn't read {}, using defaults ({})", path, e.toString());
+			return null;
+		}
+	}
+
+	// Every setting the file has with the right type; anything else keeps its current value
+	void apply(JsonObject json) {
+		for (Field f : PotPvPUtilsConfig.class.getFields()) {
+			if (!isSetting(f) || !json.has(f.getName())) continue;
+			JsonElement value = json.get(f.getName());
+			try {
+				Object v = GSON.fromJson(value, f.getType());
+				if (v == null) continue;
+				if (f.getType() == String.class && !allowed(f, (String) v)) continue;
+				f.set(this, v);
+			} catch (Exception e) {
+				// Wrong type in the file: keep the value
+			}
+		}
+	}
+
+	// A dropdown only takes one of its options
+	private static boolean allowed(Field f, String value) {
+		Dropdown d = f.getAnnotation(Dropdown.class);
+		if (d == null) return true;
+		for (String option : d.options()) if (option.equals(value)) return true;
+		return false;
+	}
+
+	private void setField(String name, Object value) {
+		try {
+			PotPvPUtilsConfig.class.getField(name).set(this, value);
+		} catch (ReflectiveOperationException ignored) {
+		}
+	}
+
+	JsonObject toJson() {
 		JsonObject json = new JsonObject();
 		for (Field f : PotPvPUtilsConfig.class.getFields()) {
 			if (!isSetting(f)) continue;
@@ -247,14 +383,30 @@ public class PotPvPUtilsConfig {
 			} catch (IllegalAccessException ignored) {
 			}
 		}
-		Path path = file();
+		json.addProperty(IMPORTED_KEY, importedOldSettings);
+		return json;
+	}
+
+	public void save() {
+		save(file());
+	}
+
+	private void save(Path path) {
 		try {
 			Files.createDirectories(path.getParent());
 			try (Writer writer = Files.newBufferedWriter(path)) {
-				GSON.toJson(json, writer);
+				GSON.toJson(toJson(), writer);
 			}
 		} catch (Exception e) {
 			PotPvPUtils.LOGGER.warn("Nexus Classic: couldn't save {} ({})", path, e.toString());
+		}
+		Runnable listener = onSaved;
+		if (listener != null) {
+			try {
+				listener.run();
+			} catch (Throwable t) {
+				PotPvPUtils.LOGGER.warn("Nexus Classic: couldn't update the OneConfig page ({})", t.toString());
+			}
 		}
 	}
 

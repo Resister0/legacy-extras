@@ -17,6 +17,7 @@
 		"MinecraftMixin",
 		"MinecraftReloadMixin",
 		"MouseHandlerAccessor",
+		"MultiPlayerGameModeMixin",
 		"OnlineServerEntryMixin",
 		"PackAccessor",
 		"PackSelectionModelAccessor",

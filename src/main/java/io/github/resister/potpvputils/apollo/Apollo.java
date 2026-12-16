@@ -40,7 +40,8 @@ import org.joml.Matrix4f;
 // Lunar "Apollo" server features without Lunar Client: the server sends protobuf messages on the lunar:apollo channel
 // (each one a google.protobuf.Any: 1 = type_url, 2 = value). Read straight off the network (CustomPayloadTapMixin, the
 // same way OverflowAnimations reads its Apollo combat messages), so it works whether or not another mod also listens.
-// Shown: waypoints (marker + name + distance), notifications (toast), cooldowns (icon + time left). Nametags: later.
+// Shown: waypoints (marker + name + distance), notifications (toast), cooldowns (icon + time left: renderHud here, or
+// OneConfig's HUD editor element with OneConfig). Nametags: later.
 // The channel is also registered (so the server starts sending) unless another mod already did.
 public final class Apollo {
 
@@ -79,9 +80,10 @@ public final class Apollo {
 	}
 
 	public static void register() {
-		// Lunar edition: off by default, since real Lunar Client already shows Apollo waypoints. Only tell the server
-		// we speak Apollo when it's turned on (needs a restart), so nothing changes on Lunar Client.
-		if (PotPvPUtils.config == null || !(PotPvPUtils.config.apolloWaypoints || PotPvPUtils.config.apolloNotifications)) return;
+		// Off by default (on by default with OneConfig), since real Lunar Client already shows all of this. Only tell the
+		// server we speak Apollo when one of them is on (needs a restart), so nothing changes on Lunar Client.
+		if (PotPvPUtils.config == null
+			|| !(PotPvPUtils.config.apolloWaypoints || PotPvPUtils.config.apolloNotifications || PotPvPUtils.config.apolloCooldowns)) return;
 		try {
 			PayloadTypeRegistry.clientboundPlay().register(ApolloPayload.TYPE, ApolloPayload.CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(ApolloPayload.TYPE, (payload, context) -> {
@@ -256,9 +258,21 @@ public final class Apollo {
 
 	// ---------- HUD ----------
 
+	// Cooldowns without OneConfig (Lunar Client shows its own; plain Fabric has nothing else): a row of item icons with
+	// the time left, centred on the spot the two Cooldowns position sliders give. With OneConfig, CooldownHud in the
+	// oneconfig package draws the same row where the player put it in the HUD editor instead.
 	private static void renderHud(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || PotPvPUtils.config == null) return;
+		if (mc.player == null || PotPvPUtils.config == null || PotPvPUtils.oneConfigHud || !PotPvPUtils.config.apolloCooldowns) return;
+		int count = cooldownCount();
+		if (count == 0) return;
+		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+		int rowW = count * COOLDOWN_W;
+		int x = Math.round(w * PotPvPUtils.config.cooldownsX / 100.0F) - rowW / 2;
+		int y = Math.round(h * PotPvPUtils.config.cooldownsY / 100.0F) - COOLDOWN_H / 2;
+		x = Math.max(0, Math.min(w - rowW, x));
+		y = Math.max(0, Math.min(h - COOLDOWN_H, y));
+		drawCooldownRow(graphics, x, y);
 	}
 
 	// Labels are drawn in the world (like nametags, through walls), with this frame's exact camera, so they stay
@@ -363,18 +377,18 @@ public final class Apollo {
 		return world == null || wp.world() == null || wp.world().isEmpty() || wp.world().equals(world);
 	}
 
-	static final int COOLDOWN_W = 22;
-	static final int COOLDOWN_H = 28;
+	public static final int COOLDOWN_W = 22;
+	public static final int COOLDOWN_H = 28;
 
 	// Cooldowns still running (also drops finished ones)
-	static int cooldownCount() {
+	public static int cooldownCount() {
 		long now = System.currentTimeMillis();
 		COOLDOWNS.values().removeIf(c -> c.endMillis() <= now);
 		return COOLDOWNS.size();
 	}
 
 	// The cooldown row at (x, y): item icon + time left under it, one per cooldown (drawn by CooldownHud)
-	static void drawCooldownRow(GuiGraphicsExtractor graphics, int x, int y) {
+	public static void drawCooldownRow(GuiGraphicsExtractor graphics, int x, int y) {
 		long now = System.currentTimeMillis();
 		for (Cooldown c : COOLDOWNS.values()) {
 			drawCooldown(graphics, x, y, c.icon(), c.endMillis() - now);
@@ -383,7 +397,7 @@ public final class Apollo {
 	}
 
 	// Shown while dragging the HUD around
-	static void drawExampleCooldowns(GuiGraphicsExtractor graphics, int x, int y) {
+	public static void drawExampleCooldowns(GuiGraphicsExtractor graphics, int x, int y) {
 		drawCooldown(graphics, x, y, new ItemStack(Items.ENDER_PEARL), 12_300);
 		drawCooldown(graphics, x + COOLDOWN_W, y, new ItemStack(Items.GOLDEN_APPLE), 4_000);
 	}

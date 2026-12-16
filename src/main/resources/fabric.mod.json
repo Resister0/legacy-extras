@@ -3,7 +3,7 @@
 	"id": "potpvputils",
 	"version": "${version}",
 	"name": "Nexus Classic",
-	"description": "The classic 1.7/1.8 PvP feel on modern Minecraft, filling the gaps old-animation mods like Animatium don't cover yet: Hit Delay Fix, Shiny Pots, Clear Inventory, Legacy Potion Colors, a Hurt Camera slider, Freelook, a tidier pause menu, menus that stay open on world change, the OptiFine 1.7 options menu and an optional resource pack manager. Settings in Mod Menu or the Open Nexus Classic Settings key.",
+	"description": "The classic 1.7/1.8 PvP feel on modern Minecraft, filling the gaps old-animation mods like Animatium don't cover yet: Hit Delay Fix, Shiny Pots, Clear Inventory, Legacy Potion Colors, a Hurt Camera slider, Freelook, a tidier pause menu, menus that stay open on world change, the OptiFine 1.7 options menu and an optional resource pack manager. One jar for Lunar Client, Fabric and OneClient: settings in Mod Menu or the Open Nexus Classic Settings key, and on OneClient also in the right shift menu.",
 	"authors": [
 		"Nexus Players",
 		"Resister"
@@ -34,7 +34,8 @@
 		"fabric-api": "*"
 	},
 	"suggests": {
-		"modmenu": "*"
+		"modmenu": "*",
+		"oneconfigv1": "*"
 	},
 	"breaks": {
 		"specialutils": "*"

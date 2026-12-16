@@ -122,6 +122,20 @@ class SuggestionTest {
 	}
 
 	@Test
+	void readsTheEatDropFlag() throws Exception {
+		// #1337: next to blockingEndsSprint; missing or not a boolean = null (off)
+		Suggestion both = parse("{\"v\":1,\"settings\":{},\"combat\":{\"blockingEndsSprint\":true,\"legacyEatDrop\":true}}");
+		assertEquals(Boolean.TRUE, both.blockingEndsSprint());
+		assertEquals(Boolean.TRUE, both.legacyEatDrop());
+		assertEquals(Boolean.FALSE, parse("{\"v\":1,\"settings\":{},\"combat\":{\"legacyEatDrop\":false}}").legacyEatDrop());
+		assertNull(parse("{\"v\":1,\"settings\":{},\"combat\":{\"blockingEndsSprint\":true}}").legacyEatDrop());
+		assertNull(parse("{\"v\":1,\"settings\":{},\"combat\":{\"legacyEatDrop\":1}}").legacyEatDrop());
+		assertNull(parse("{\"v\":1,\"settings\":{}}").legacyEatDrop());
+		// it doesn't change the visual fingerprint either
+		assertEquals(parse("{\"v\":1,\"settings\":{}}").fingerprint(), both.fingerprint());
+	}
+
+	@Test
 	void badIdsAreSkippedNotLookedUp() throws Exception {
 		Suggestion s = Suggestion.parse("{\"v\":1,\"settings\":{\"no-colon\":true,\"x:\":true}}".getBytes(StandardCharsets.UTF_8),
 			id -> {

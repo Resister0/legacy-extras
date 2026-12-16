@@ -8,13 +8,18 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
-// Pause menu changes (Lunar edition: no Server List button, Lunar's pause menu already has Multiplayer):
-// - Hide Pause Menu Icons: hides the row of small icon buttons (Report Bugs, Feedback, Player Reporting, mod buttons...)
-//   and closes the gap they leave, so the menu stays centred without an empty row.
+// Pause menu changes:
+// - Server List Button (on servers; off by default except with OneConfig, since Lunar's pause menu has Multiplayer): a
+//   full-width "Server List" button, in the icon row's place when the icons are hidden, like the 1.8.9 version.
+// - Hide Pause Menu Icons: hides the row of small icon buttons (Report Bugs, Feedback, Player Reporting, mod buttons...).
+//   Without a Server List button the gap they leave is closed, so the menu stays centred without an empty row.
 // - Move Server Links: the "Server Links..." row (servers that send links) becomes a small bottom-left button.
 // Picking a server in the list leaves the current one first (JoinMultiplayerScreenMixin).
 public final class ServerListButton {
@@ -34,13 +39,16 @@ public final class ServerListButton {
 		// F3 + Esc shows no buttons at all
 		if (widgets.isEmpty()) return;
 
-		if (config.hidePauseIcons) hideIcons(screen, widgets);
+		List<AbstractWidget> icons = iconRow(widgets);
+		boolean serverList = config.serverListButton && mc.level != null && !mc.isLocalServer();
+		if (serverList) addServerList(mc, screen, widgets, config.hidePauseIcons ? icons : List.of());
+		else if (config.hidePauseIcons && !icons.isEmpty()) hideIcons(screen, widgets, icons);
 		if (config.moveServerLinks) moveServerLinks(mc, screen, widgets);
 	}
 
-	// The icon row: the row with the most small square buttons (at least 2). Hide it and close the gap
-	// (rows above move down half a row, rows below move up half a row, like vanilla centring).
-	private static void hideIcons(Screen screen, List<AbstractWidget> widgets) {
+	// The icon row: the row with the most small square buttons (at least 2). Other small buttons elsewhere (a server's
+	// links button, other mods' extras) don't stop it from being found; they're left alone.
+	private static List<AbstractWidget> iconRow(List<AbstractWidget> widgets) {
 		Map<Integer, List<AbstractWidget>> byRow = new HashMap<>();
 		for (AbstractWidget widget : widgets) {
 			if (widget.visible && widget.getWidth() <= ICON_SIZE && widget.getHeight() <= ICON_SIZE) {
@@ -49,9 +57,43 @@ public final class ServerListButton {
 		}
 		List<AbstractWidget> icons = new ArrayList<>();
 		for (List<AbstractWidget> row : byRow.values()) if (row.size() > icons.size()) icons = row;
-		if (icons.size() < 2) return;
-		int iconRowY = icons.get(0).getY();
+		return icons.size() < 2 ? List.of() : icons;
+	}
 
+	// The Server List button: in the icon row's place when the icons are hidden, otherwise in the bottom full-width
+	// button's place (Disconnect), which moves down a row. (From the old OneClient edition.)
+	private static void addServerList(Minecraft mc, Screen screen, List<AbstractWidget> widgets, List<AbstractWidget> hiddenIcons) {
+		AbstractWidget widest = null;
+		for (AbstractWidget widget : widgets) {
+			if (widget.visible && (widest == null || widget.getWidth() > widest.getWidth())) widest = widget;
+		}
+		if (widest == null) return;
+		int y;
+		if (!hiddenIcons.isEmpty()) {
+			for (AbstractWidget icon : hiddenIcons) {
+				icon.visible = false;
+				icon.active = false;
+			}
+			y = hiddenIcons.get(0).getY();
+		} else {
+			AbstractWidget bottom = null;
+			for (AbstractWidget widget : widgets) {
+				if (!widget.visible || widget.getWidth() < 150) continue;
+				if (bottom == null || widget.getY() > bottom.getY()) bottom = widget;
+			}
+			if (bottom == null) return;
+			y = bottom.getY();
+			bottom.setY(bottom.getY() + ROW);
+		}
+		widgets.add(Button.builder(Component.literal("Server List"), b -> mc.gui.setScreen(new JoinMultiplayerScreen(screen)))
+			.bounds(widest.getX(), y, widest.getWidth(), 20)
+			.build());
+	}
+
+	// Hide the icon row and close the gap (rows above move down half a row, rows below move up half a row, like
+	// vanilla centring).
+	private static void hideIcons(Screen screen, List<AbstractWidget> widgets, List<AbstractWidget> icons) {
+		int iconRowY = icons.get(0).getY();
 		for (AbstractWidget icon : icons) {
 			icon.visible = false;
 			icon.active = false;

@@ -32,9 +32,9 @@ public abstract class MinecraftMixin {
 		}
 	}
 
-	// Block-hit sprint reset: a right click with a blocking sword stops the sprint at once, like 1.7
+	// Block-hit sprint reset: a right click with a blocking sword stops the sprint at once, like 1.7 (LegacyUse)
 	@Inject(method = "startUseItem", at = @At("HEAD"))
 	private void potpvputils$blockHitSprint(CallbackInfo ci) {
-		io.github.resister.potpvputils.BlockHitSprint.onUseStart((Minecraft) (Object) this);
+		io.github.resister.potpvputils.LegacyUse.onUseStart((Minecraft) (Object) this);
 	}
 }
