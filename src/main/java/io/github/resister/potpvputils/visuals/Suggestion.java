@@ -27,11 +27,17 @@ import com.google.gson.JsonParser;
 // suggested here", which undoes an earlier server's settings), name / scope / note optional. Every setting must be on the
 // whitelist with an allowed value; anything else is skipped.
 // Optional "combat": {"blockingEndsSprint": true, "legacyEatDrop": true} = the player's current combat profile counts a
-// sword block as the end of a sprint, and has the 1.7 "Q while eating" rules (#1337). Only used on Nexus Players' own
-// addresses (NexusAddress); a server resends the whole message when that changes. A missing flag = off.
+// sword block as the end of a sprint, and has the 1.7 "Q while eating" rules (#1337). Also (#1432) "sprintCrits": true =
+// the server counts critical hits while sprinting, like 1.7/1.8 (the mod then shows their particles at once, as a 1.8
+// client did), and "lerpCatchUp": 1-16 = the server draws other players' movement already smoothed (one step per tick) and
+// knows about the mod's catch-up rule (CatchUp), so the mod may play a backlog of steps that has lasted that many ticks
+// (0 or missing = off). Only used on Nexus Players' own addresses (NexusAddress); a server resends the whole message when
+// that changes. A missing flag = off.
 // No Minecraft classes, so it's unit-tested on its own.
 public record Suggestion(String name, String scope, String note, Map<String, Object> settings, List<String> skipped,
-	Boolean blockingEndsSprint, Boolean legacyEatDrop) {
+	Boolean blockingEndsSprint, Boolean legacyEatDrop, Boolean sprintCrits, int lerpCatchUp) {
+
+	public static final int MAX_CATCH_UP = 16;
 
 	public static final int MAX_BYTES = 8192;
 	public static final int MAX_SETTINGS = 48;
@@ -91,15 +97,26 @@ public record Suggestion(String name, String scope, String note, Map<String, Obj
 				accepted.put(id, value);
 			}
 		}
-		Boolean blockingEndsSprint = null, legacyEatDrop = null;
+		Boolean blockingEndsSprint = null, legacyEatDrop = null, sprintCrits = null;
+		int lerpCatchUp = 0;
 		JsonElement combat = json.get("combat");
 		if (combat != null && combat.isJsonObject()) {
 			blockingEndsSprint = flag(combat.getAsJsonObject(), "blockingEndsSprint");
 			legacyEatDrop = flag(combat.getAsJsonObject(), "legacyEatDrop");
+			sprintCrits = flag(combat.getAsJsonObject(), "sprintCrits");
+			lerpCatchUp = ticks(combat.getAsJsonObject(), "lerpCatchUp");
 		}
 		return new Suggestion(nullIfBlank(clean(string(json, "name", 200), MAX_NAME)), scope,
 			nullIfBlank(clean(string(json, "note", 1000), MAX_NOTE)), Collections.unmodifiableMap(accepted), List.copyOf(skipped),
-			blockingEndsSprint, legacyEatDrop);
+			blockingEndsSprint, legacyEatDrop, sprintCrits, lerpCatchUp);
+	}
+
+	// A whole number of ticks 1..MAX_CATCH_UP in the "combat" object; anything else (missing, 0, a fraction, text, too big) = 0 = off
+	private static int ticks(JsonObject combat, String key) {
+		JsonElement e = combat.get(key);
+		if (e == null || !e.isJsonPrimitive() || !e.getAsJsonPrimitive().isNumber()) return 0;
+		double d = e.getAsDouble();
+		return d == Math.rint(d) && d >= 1 && d <= MAX_CATCH_UP ? (int) d : 0;
 	}
 
 	// A true/false flag in the "combat" object; anything else (missing, a string...) = null

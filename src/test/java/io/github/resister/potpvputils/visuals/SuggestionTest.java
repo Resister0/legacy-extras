@@ -159,4 +159,21 @@ class SuggestionTest {
 		assertEquals(Boolean.TRUE, s.blockingEndsSprint());
 		assertTrue(s.skipped().isEmpty());
 	}
+
+	@Test
+	void readsTheHitFlags() throws Exception { // #1432
+		Suggestion s = parse("{\"v\":1,\"settings\":{},\"combat\":{\"blockingEndsSprint\":true,\"sprintCrits\":true,\"lerpCatchUp\":4}}");
+		assertEquals(Boolean.TRUE, s.sprintCrits());
+		assertEquals(4, s.lerpCatchUp());
+		Suggestion none = parse("{\"v\":1,\"settings\":{}}");
+		assertNull(none.sprintCrits());
+		assertEquals(0, none.lerpCatchUp());
+		for (String bad : new String[] {"0", "-1", "2.5", "17", "\"4\"", "true", "null"}) {
+			assertEquals(0, parse("{\"v\":1,\"settings\":{},\"combat\":{\"lerpCatchUp\":" + bad + "}}").lerpCatchUp(), bad);
+		}
+		assertEquals(16, parse("{\"v\":1,\"settings\":{},\"combat\":{\"lerpCatchUp\":16}}").lerpCatchUp());
+		assertNull(parse("{\"v\":1,\"settings\":{},\"combat\":{\"sprintCrits\":1}}").sprintCrits());
+		// the flags don't change the visual fingerprint
+		assertEquals(none.fingerprint(), s.fingerprint());
+	}
 }

@@ -22,6 +22,23 @@ off on its own.
   without the food, like on 1.7/1.8. No sprinting while eating or drinking there. On by default; only on
   `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your current ladder has it (a server
   without the flag = off); everywhere else nothing changes. Works next to OverflowAnimations' hit/mine while eating.
+- **Sprint Crit Particles (1.8)** (Nexus Players only): on ladders with 1.7 combat, a critical hit while sprinting (a
+  sprint-jump hit) shows its particles the moment you hit, like on a 1.8 client. Minecraft 26.3 never shows a crit
+  while sprinting on your own screen, so on servers that count sprint crits (1.7/1.8 rules) they only appeared when the
+  server's answer came back, one ping later. Only what your screen shows changes; nothing extra is sent. On by default;
+  only on `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your current ladder counts sprint
+  crits.
+- **1.8 Movement Catch-up** (Nexus Players only): on ladders with 1.7 combat, other players are drawn like a 1.8 client
+  draws them: never a step behind for long. Minecraft 26.3 queues other players' moves, and after a little network
+  jitter it can keep showing them one tick (50 ms) late until they stop moving; their knockback then shows later too.
+  With this on, a queue that has stayed a step behind for a few ticks (the server says how many) plays that step at
+  once. Only how others are drawn changes; nothing extra is sent. Read when the game starts (the mod tells the server it
+  draws players this way), so a change takes effect after a restart of the game. Only on `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your ladder supports it.
+- **Low Latency Mode** (every server, off by default): like NVIDIA Reflex on. The game waits for your graphics card to
+  finish each frame before it starts the next one, so finished frames can't queue up between your mouse and the screen
+  (Minecraft 26.3 lets up to two frames queue). Helps when your graphics card is the slow side (shaders, high
+  resolution, a weaker card); costs some frames per second and changes nothing when your processor is the slow side,
+  which is why it's off by default. Only your own screen changes; nothing is sent differently.
 - **Hurt Camera slider:** how much the screen shakes when you take damage (vanilla is 14, 0 turns it off).
 
 **Potions**
@@ -119,9 +136,12 @@ most 8 KB:
   a game on the same address can suggest different things.
 - Send it after the player joined (a second or two later is fine). Sending the same message again does nothing; a
   changed list asks the player again. The client never answers.
-- `combat` (optional): `{"blockingEndsSprint": true, "legacyEatDrop": true}`, the player's current ladder's 1.7 rules.
-  Used only on Nexus Players' own addresses (Block-hit Sprint Reset, Q While Eating) and ignored everywhere else; a
-  missing flag means off.
+- `combat` (optional): `{"blockingEndsSprint": true, "legacyEatDrop": true, "sprintCrits": true, "lerpCatchUp": 4}`,
+  the player's current ladder's 1.7 rules. Used only on Nexus Players' own addresses (Block-hit Sprint Reset, Q While
+  Eating, Sprint Crit Particles, 1.8 Movement Catch-up) and ignored everywhere else; a missing flag means off.
+  `lerpCatchUp` is a whole number of ticks, 1 to 16. A server should send it only if it sends other players' movement
+  as 1-tick steps and takes into account that such clients draw players with this rule; the client announces it by
+  listening on `nexusclassic:catchup` (nothing is ever sent on it).
 
 Sending it from a Paper plugin:
 

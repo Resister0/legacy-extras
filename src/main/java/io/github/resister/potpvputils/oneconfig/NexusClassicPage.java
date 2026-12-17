@@ -33,6 +33,18 @@ public class NexusClassicPage extends Config {
 		subcategory = "Hit Delay Fix")
 	public boolean legacyEatDrop = true;
 
+	@Switch(title = "Sprint Crit Particles (1.8)", description = "On Nexus Players only (nexusplayers.net), on ladders with 1.7 combat: a critical hit while sprinting shows its particles the moment you hit, like on 1.8, instead of a ping later. Only what your own screen shows changes. The server tells the mod when this applies; elsewhere nothing changes.",
+		subcategory = "Hit Delay Fix")
+	public boolean legacySprintCrits = true;
+
+	@Switch(title = "1.8 Movement Catch-up", description = "On Nexus Players only (nexusplayers.net), on ladders with 1.7 combat: other players are never drawn a step behind for long, so their movement and knockback show as soon as on a 1.8 client (about one tick, 50 ms, sooner after a bit of lag). Only how others are drawn changes. The server tells the mod when this applies; elsewhere nothing changes. A change takes effect after restarting the game.",
+		subcategory = "Hit Delay Fix")
+	public boolean legacyCatchUp = true;
+
+	@Switch(title = "Low Latency Mode", description = "Like NVIDIA Reflex on: the game waits for your graphics card to finish each frame before it starts the next, so no finished frames queue up between your mouse and the screen. Helps when your graphics card is the slow side (shaders, high resolution); costs some frames per second and changes nothing when your processor is the slow side. Works on every server: only your own screen changes, nothing is sent differently.",
+		subcategory = "Hit Delay Fix")
+	public boolean lowLatencyMode = false;
+
 	// ---------- Server List ----------
 
 	@Switch(title = "Server List Button", description = "Adds a Server List button to the pause menu on servers, to switch servers without going to the title screen.",

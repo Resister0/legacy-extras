@@ -111,6 +111,19 @@ public final class LegacyUse {
 			default -> {
 			}
 		}
+		// #1418: a sprint that the 1.7 rule ends stops here, before this tick's movement (see noSprint)
+		if (player.isSprinting() && noSprint(player)) player.setSprinting(false);
+	}
+
+	// The 1.7 "no sprint while using an item" rule says no sprint right now: blocking with a sword (block-hit reset on), or
+	// eating / drinking, or the Q-while-eating free tick with right click held. Used before the movement (aiStep HEAD and
+	// LocalPlayer.canStartSprinting), so the tick never moves at sprint speed: #1418, stopping it only at aiStep TAIL let
+	// the free tick move at sprint speed while no START_SPRINTING was sent, so the server saw a move it couldn't explain.
+	public static boolean noSprint(LocalPlayer player) {
+		Minecraft mc = Minecraft.getInstance();
+		if (player != mc.player) return false;
+		if (holdingSword && blockHitActive(mc) && mc.options.keyUse.isDown() && blockingSword(player.getMainHandItem())) return true;
+		return eatDropActive(mc) && (usingFood(player) || (EAT_DROP.inWindow() && mc.options.keyUse.isDown()));
 	}
 
 	// End of LocalPlayer.aiStep, after vanilla decided the sprint for this tick and before LocalPlayer.tick sends it
