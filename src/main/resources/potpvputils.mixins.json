@@ -26,6 +26,7 @@
 		"RenderFrameMixin",
 		"SDLEventHandlerMixin",
 		"ScreenEscapeMixin",
+		"ShiftDoubleClickMixin",
 		"StepAccessor",
 		"SteppedInterpolationHandlerMixin"
 	],

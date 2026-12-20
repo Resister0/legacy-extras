@@ -637,12 +637,35 @@ public final class PackConverter {
 		sprite(out, "hud/hotbar_selection", crop(b, s, 0, 22, 24, 23));
 	}
 
+	// Crosshair tidy-up (1.0.30). 26.3 draws the crosshair with the invert blend (ONE_MINUS_DST_COLOR, ONE_MINUS_SRC_COLOR),
+	// the same as 1.8 did: the colour is used at full strength whatever the alpha, black changes nothing, anything else inverts
+	// what is behind it. Many 1.7/1.8 packs keep an opaque black background in the crosshair (invisible in that blend) and
+	// faint anti-aliasing pixels that 1.8's alpha test (below 10 %) dropped. Both are turned into plain transparent pixels, so
+	// nothing is left on the sprite's edges for a filter to smear and the crosshair is what 1.8 drew. Visible art is not touched.
+	static byte[] cleanCrosshair(byte[] data) {
+		try {
+			BufferedImage img = image(data);
+			for (int y = 0; y < img.getHeight(); y++) {
+				for (int x = 0; x < img.getWidth(); x++) {
+					int argb = img.getRGB(x, y);
+					int a = argb >>> 24;
+					boolean faint = a <= 25;
+					boolean black = a > 0 && Math.max(argb >> 16 & 0xFF, Math.max(argb >> 8 & 0xFF, argb & 0xFF)) <= 8;
+					if (faint || black) img.setRGB(x, y, 0);
+				}
+			}
+			return png(img);
+		} catch (IOException e) {
+			return data;
+		}
+	}
+
 	static void icons(Map<String, byte[]> src, Map<String, byte[]> out) throws IOException {
 		byte[] d = src.get(T + "gui/icons.png");
 		if (d == null) return;
 		BufferedImage b = image(d);
 		double s = b.getWidth() / 256.0;
-		sprite(out, "hud/crosshair", crop(b, s, 0, 0, 15, 15));
+		sprite(out, "hud/crosshair", cleanCrosshair(crop(b, s, 0, 0, 15, 15)));
 		for (Object[] row : new Object[][] { { "", 0 }, { "hardcore_", 45 } }) {
 			String hc = (String) row[0];
 			int y = (Integer) row[1];

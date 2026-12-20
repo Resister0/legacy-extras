@@ -96,6 +96,10 @@ public class NexusClassicPage extends Config {
 		subcategory = "Clear Inventory")
 	public boolean clearInventory = false;
 
+	@Switch(title = "Reliable Shift Double-click", description = "Shift + double-click on an item in a chest, barrel or other storage moves every stack of that item to the other side every time. In vanilla Minecraft it only works some of the time. Plain double-click (gather to the cursor) and single shift-clicks are unchanged.",
+		subcategory = "Clear Inventory")
+	public boolean reliableShiftDoubleClick = true;
+
 	// ---------- Shiny Pots ----------
 
 	@Switch(title = "Shiny Pots", description = "Potions in your hotbar and inventories shine over their whole slot square, like the 1.7 ShinyPots mod (CheatBreaker).",

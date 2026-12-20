@@ -10,6 +10,18 @@ off on its own.
 
 ## What it does
 
+**Inventory**
+- **Reliable Shift Double-click** (on by default): shift + double-click an item in a chest or other storage moves every
+  stack of that item to the other side, every time. In vanilla Minecraft this only works some of the time, because the
+  second click lands on the slot the first click just emptied and the game forgets which item you were moving. Plain
+  double-click, single shift-clicks and creative mode are unchanged, and only the normal container clicks are sent.
+
+**Resource packs**
+- **Cleaner crosshairs in converted packs:** the pack converter now turns the black background and the faint anti-aliasing
+  pixels that many 1.7/1.8 crosshairs carry into plain transparent pixels (26.3 draws the crosshair with the same invert
+  blend as 1.8, where black changes nothing). The visible crosshair is not touched. Packs you converted with an earlier version
+  keep their old crosshair until you convert them again.
+
 **Combat**
 - **Hit Delay Fix:** no delay after missing a hit, like on 1.7/1.8 servers.
 - **Block-hit Sprint Reset** (Nexus Players only): on ladders with 1.7 combat, blocking with your sword stops your sprint
@@ -88,6 +100,9 @@ You need **Minecraft 26.3**, the **Fabric Loader** and **[Fabric API](https://mo
 - **OneClient:** add the jar to your 26.3 Fabric instance's mods (OneClient already has Fabric API and OneConfig).
 
 **Settings:** Mod Menu → Nexus Classic → Configure, or bind **Open Nexus Classic Settings** in Options → Controls.
+On Lunar Client and plain Fabric (not OneClient, which has its right shift menu) you can also type **`/nexusclassic`** in
+chat to open the settings, and **`/packs`** to open the resource pack screen. They are client commands: nothing is sent to
+the server, and they work even if a server has a command with the same name.
 
 **What you get on each client** (the same jar; it looks for OneConfig when the game starts):
 

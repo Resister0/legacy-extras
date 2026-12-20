@@ -17,6 +17,8 @@ public class PotPvPUtils implements ClientModInitializer {
 	public static boolean oneConfig;
 	// The Cooldowns element is in OneConfig's HUD editor (then Apollo's own cooldown row stays off)
 	public static boolean oneConfigHud;
+	// /nexusclassic is registered (Lunar / plain Fabric only)
+	private static boolean commands;
 
 	@Override
 	public void onInitializeClient() {
@@ -27,11 +29,21 @@ public class PotPvPUtils implements ClientModInitializer {
 		config = PotPvPUtilsConfig.load(hasOneConfig);
 		Keys.register();
 		if (hasOneConfig) oneConfig = startOneConfig();
+		// /nexusclassic for Lunar and plain Fabric (OneClient has its right shift menu; nothing changes there)
+		if (!oneConfig) {
+			try {
+				NexusCommands.register();
+				commands = true;
+			} catch (Throwable t) {
+				LOGGER.warn("Nexus Classic: client commands aren't available ({})", t.toString());
+			}
+		}
 		io.github.resister.potpvputils.apollo.Apollo.register();
 		io.github.resister.potpvputils.visuals.ServerVisuals.register(); // server suggestions + the block-hit sprint flag
 
 		ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
 			Keys.tick(minecraft);
+			if (commands) NexusCommands.tick(minecraft);
 			Freelook.tick();
 			HurtCam.tick();
 			io.github.resister.potpvputils.visuals.ServerVisuals.tick(minecraft);
