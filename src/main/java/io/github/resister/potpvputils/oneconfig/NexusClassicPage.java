@@ -96,7 +96,7 @@ public class NexusClassicPage extends Config {
 		subcategory = "Clear Inventory")
 	public boolean clearInventory = false;
 
-	@Switch(title = "Reliable Shift Double-click", description = "Shift + double-click on an item in a chest, barrel or other storage moves every stack of that item to the other side every time. In vanilla Minecraft it only works some of the time. Plain double-click (gather to the cursor) and single shift-clicks are unchanged.",
+	@Switch(title = "Reliable Shift Double-click", description = "Shift + double-click on an item in a chest, barrel, ender chest or shulker box moves every stack of that item into your inventory, every time. In vanilla Minecraft that only works while you hold another item on the cursor. Your own inventory, furnaces, hoppers, plain double-click (gather to the cursor) and single shift-clicks are unchanged.",
 		subcategory = "Clear Inventory")
 	public boolean reliableShiftDoubleClick = true;
 

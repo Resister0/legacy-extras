@@ -11,10 +11,13 @@ off on its own.
 ## What it does
 
 **Inventory**
-- **Reliable Shift Double-click** (on by default): shift + double-click an item in a chest or other storage moves every
-  stack of that item to the other side, every time. In vanilla Minecraft this only works some of the time, because the
-  second click lands on the slot the first click just emptied and the game forgets which item you were moving. Plain
-  double-click, single shift-clicks and creative mode are unchanged, and only the normal container clicks are sent.
+- **Reliable Shift Double-click** (on by default): shift + double-click an item in a chest, barrel, ender chest or
+  shulker box and every stack of that item moves into your inventory, every time. In vanilla Minecraft this only works
+  while you are holding another item on your cursor: with an empty hand the second click lands on the slot the first
+  click just emptied and the game forgets which item you were moving. Your own inventory, the bottom half of a chest
+  screen, furnaces, hoppers, creative mode, single shift-clicks and plain double-click behave exactly as in vanilla,
+  and the game sends only the clicks it would send itself. (Rewritten in 1.0.32 and checked click by click in a real
+  game: 1.0.29 and 1.0.30 could throw items back and forth when you spam shift-clicked in your own inventory.)
 
 **Resource packs**
 - **Cleaner crosshairs in converted packs:** the pack converter now turns the black background and the faint anti-aliasing
