@@ -3,6 +3,10 @@ package io.github.resister.potpvputils.mixin;
 import io.github.resister.potpvputils.PotPvPUtils;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -28,6 +32,9 @@ public abstract class ShiftDoubleClickMixin {
 	@Shadow
 	private boolean doubleclick;
 
+	@Shadow
+	private Slot lastClickSlot;
+
 	@Unique
 	private ItemStack potpvputils$before = ItemStack.EMPTY;
 
@@ -41,6 +48,13 @@ public abstract class ShiftDoubleClickMixin {
 		ItemStack before = potpvputils$before;
 		potpvputils$before = ItemStack.EMPTY;
 		if (PotPvPUtils.config == null || !PotPvPUtils.config.reliableShiftDoubleClick) return;
+		// Only for a slot of the storage itself (chest, shulker, hopper...), never in the player's own inventory or for a click on
+		// the player's half: spam shift-clicking soups to refill clicks the same emptied slot twice, and "move all" then threw every
+		// soup back and forth between hotbar and inventory (owner 2026-12-21: "it severely messed up refilling").
+		Object self = this;
+		if (self instanceof InventoryScreen || self instanceof CreativeModeInventoryScreen) return;
+		Slot slot = lastClickSlot;
+		if (slot == null || slot.container instanceof Inventory) return;
 		if (doubleclick && event.hasShiftDown() && lastQuickMoved.isEmpty() && !before.isEmpty()) {
 			lastQuickMoved = before;
 		}
