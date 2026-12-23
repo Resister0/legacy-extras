@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 // Copies dropped file paths out of SDL's events while they're still valid (see SdlDrops).
-// Same hook Flashback uses on 26.3 (wraps SDL_Event.type() in SDLEventHandler.pollEvents).
+// 26.4 still reads the path the way 26.3 did (wraps SDL_Event.type() in SDLEventHandler.pollEvents).
 @Mixin(SDLEventHandler.class)
 public abstract class SDLEventHandlerMixin {
 

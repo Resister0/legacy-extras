@@ -22,7 +22,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 // Pack Converter screen (settings > Resource Packs > Pack Converter): pick the folder with the 1.7 / 1.8 packs on the left
-// and the folder the 26.3 versions go to on the right (both inside resourcepacks, new folders can be made), then Convert.
+// and the folder the converted ones go to on the right (both inside resourcepacks, new folders can be made), then Convert.
 // The left list shows the folder's subfolders, then its old packs with a checkbox each (all ticked at first).
 // The packs are converted on the player's PC in the background (PackConverter); old packs are never changed.
 public class PackConverterScreen extends Screen {
@@ -78,7 +78,7 @@ public class PackConverterScreen extends Screen {
 	private int messageColor = GRAY;
 
 	public PackConverterScreen(Screen parent) {
-		super(Component.literal("Pack Converter: 1.7 / 1.8 to 26.3"));
+		super(Component.literal("Pack Converter: 1.7 / 1.8 to " + PackConverter.VERSION));
 		this.parent = parent;
 		this.packDir = Minecraft.getInstance().getResourcePackDirectory();
 	}
@@ -172,7 +172,7 @@ public class PackConverterScreen extends Screen {
 			case "own" -> "Colour"; default -> "Netherite: Off"; };
 		netheriteButton.setMessage(Component.literal(label));
 		netheriteButton.setWidth(own ? 54 : 104);
-		colourBox.visible = own;
+		colourBox.setVisible(own);
 		colourBox.active = own;
 	}
 
@@ -238,7 +238,7 @@ public class PackConverterScreen extends Screen {
 		toScroll = 0;
 		toExisting = 0;
 		try (Stream<Path> s = Files.list(toDir())) {
-			toExisting = (int) s.filter(p -> p.getFileName().toString().endsWith("(26.3).zip")).count();
+			toExisting = (int) s.filter(p -> p.getFileName().toString().endsWith("(" + PackConverter.VERSION + ").zip")).count();
 		} catch (IOException ignored) {
 			// Folder gone
 		}
@@ -390,15 +390,16 @@ public class PackConverterScreen extends Screen {
 	// ---------- drawing ----------
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
 		String title = this.title.getString();
 		graphics.text(this.font, title, this.width / 2 - this.font.width(title) / 2, 8, WHITE, true);
 
 		int lx = leftX();
 		int rx = rightX();
 		drawFromColumn(graphics, lx, mouseX, mouseY);
-		drawColumn(graphics, rx, "Put the 26.3 packs in", toRel, toRows, toScroll, mouseX, mouseY);
+		drawColumn(graphics, rx, "Put the " + PackConverter.VERSION + " packs in", toRel, toRows, toScroll, mouseX, mouseY);
 
 		int infoY = listBottom() + 30;
 		PackConverter.Scan s = scan;
@@ -416,7 +417,7 @@ public class PackConverterScreen extends Screen {
 			graphics.fill(lx, barY + 12, lx + barW * PackConverter.doneCount / PackConverter.totalCount, barY + 16, 0xFF55FF55);
 		}
 		String status = message != null ? message
-			: "Old packs aren't changed. The 26.3 versions are named \"<pack> (26.3).zip\".";
+			: "Old packs aren't changed. The new ones are named \"<pack> (" + PackConverter.VERSION + ").zip\".";
 		graphics.text(this.font, this.font.plainSubstrByWidth(status, barW), lx, barY, message != null ? messageColor : GRAY, true);
 	}
 

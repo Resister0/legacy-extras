@@ -59,8 +59,8 @@ public final class SuggestionScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int cx = this.width / 2;
 		int maxW = Math.min(this.width - 20, 360);
 		int y = 24;

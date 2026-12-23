@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // Low Latency Mode (#1432): see LowLatencyFrames. Minecraft.renderFrame ends with
-// "...createCommandEncoder().submit(); ... surface.present(); ... FramerateLimiter.limitDisplayFPS" (26.3 bytecode,
-// offsets 686 / 716 / 788); both calls appear once in the method.
+// "...createCommandEncoder().submit(); ... surface.present(); ... FramerateLimiter.limitDisplayFPS" (26.4.1 bytecode,
+// offsets 704 / 734 / 806); both calls appear once in the method.
 @Mixin(Minecraft.class)
 public abstract class RenderFrameMixin {
 

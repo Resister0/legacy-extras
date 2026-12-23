@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 // Apollo: wraps the play-phase custom payload packet codec (ClientboundCustomPayloadPacket.GAMEPLAY_STREAM_CODEC, the
-// first StreamCodec.map in <clinit>, checked in the 26.3 jar) so every packet's bytes can be peeked at before decoding.
+// first StreamCodec.map in <clinit>, checked in the 26.4.1 jar) so every packet's bytes can be peeked at before decoding.
 // OverflowAnimations wraps the same call the same way; MixinExtras chains both wraps.
 @Mixin(ClientboundCustomPayloadPacket.class)
 public abstract class CustomPayloadTapMixin {

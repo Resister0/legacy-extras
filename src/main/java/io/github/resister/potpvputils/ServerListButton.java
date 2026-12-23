@@ -51,7 +51,7 @@ public final class ServerListButton {
 	private static List<AbstractWidget> iconRow(List<AbstractWidget> widgets) {
 		Map<Integer, List<AbstractWidget>> byRow = new HashMap<>();
 		for (AbstractWidget widget : widgets) {
-			if (widget.visible && widget.getWidth() <= ICON_SIZE && widget.getHeight() <= ICON_SIZE) {
+			if (widget.isVisible() && widget.getWidth() <= ICON_SIZE && widget.getHeight() <= ICON_SIZE) {
 				byRow.computeIfAbsent(widget.getY(), k -> new ArrayList<>()).add(widget);
 			}
 		}
@@ -65,20 +65,20 @@ public final class ServerListButton {
 	private static void addServerList(Minecraft mc, Screen screen, List<AbstractWidget> widgets, List<AbstractWidget> hiddenIcons) {
 		AbstractWidget widest = null;
 		for (AbstractWidget widget : widgets) {
-			if (widget.visible && (widest == null || widget.getWidth() > widest.getWidth())) widest = widget;
+			if (widget.isVisible() && (widest == null || widget.getWidth() > widest.getWidth())) widest = widget;
 		}
 		if (widest == null) return;
 		int y;
 		if (!hiddenIcons.isEmpty()) {
 			for (AbstractWidget icon : hiddenIcons) {
-				icon.visible = false;
+				icon.setVisible(false);
 				icon.active = false;
 			}
 			y = hiddenIcons.get(0).getY();
 		} else {
 			AbstractWidget bottom = null;
 			for (AbstractWidget widget : widgets) {
-				if (!widget.visible || widget.getWidth() < 150) continue;
+				if (!widget.isVisible() || widget.getWidth() < 150) continue;
 				if (bottom == null || widget.getY() > bottom.getY()) bottom = widget;
 			}
 			if (bottom == null) return;
@@ -95,7 +95,7 @@ public final class ServerListButton {
 	private static void hideIcons(Screen screen, List<AbstractWidget> widgets, List<AbstractWidget> icons) {
 		int iconRowY = icons.get(0).getY();
 		for (AbstractWidget icon : icons) {
-			icon.visible = false;
+			icon.setVisible(false);
 			icon.active = false;
 		}
 		int corner = screen.height - 30;
@@ -119,10 +119,10 @@ public final class ServerListButton {
 				break;
 			}
 		}
-		if (links == null || !links.visible) return;
+		if (links == null || !links.isVisible()) return;
 		int linksY = links.getY();
 		for (AbstractWidget widget : widgets) {
-			if (widget == links || !widget.visible) continue;
+			if (widget == links || !widget.isVisible()) continue;
 			if (widget.getY() < linksY) widget.setY(widget.getY() + ROW / 2);
 			else if (widget.getY() > linksY) widget.setY(widget.getY() - ROW / 2);
 		}

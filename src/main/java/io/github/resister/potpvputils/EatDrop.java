@@ -8,7 +8,7 @@ package io.github.resister.potpvputils;
 // the free tick. With right click still held it used again on its next try (4-tick use delay), the server's eating went
 // on; let go instead and it sent the release, so the server stopped the eating (no food).
 //
-// 26.3 here, per tick (Minecraft.tick runs the keys before the player's tick):
+// 26.x here, per tick (Minecraft.tick runs the keys before the player's tick):
 // - Q (MultiPlayerGameMode.dropItem): onDrop() decides; if yes, the use stops at the start of this tick's
 //   LocalPlayer.aiStep (beforeAiStep says CLEAR), so this tick's movement isn't slowed: one free tick, like 1.8.
 // - Next ticks: nothing of ours while right click is held: vanilla's repeat uses the item again (4-tick delay, as in 1.8).

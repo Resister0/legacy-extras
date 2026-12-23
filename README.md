@@ -6,7 +6,7 @@ Old-animation mods like [Animatium](https://modrinth.com/mod/animatium) bring ba
 fills in the rest of what PvP players miss from 1.7/1.8, until those mods cover it themselves. Every part can be turned
 off on its own.
 
-**Minecraft 26.3 · Fabric · client only · one jar for Lunar Client, Fabric (+ Mod Menu) and OneClient**
+**Minecraft 26.4.1 · Fabric · client only · one jar for Lunar Client, Fabric (+ Mod Menu) and OneClient**
 
 ## What it does
 
@@ -21,7 +21,7 @@ off on its own.
 
 **Resource packs**
 - **Cleaner crosshairs in converted packs:** the pack converter now turns the black background and the faint anti-aliasing
-  pixels that many 1.7/1.8 crosshairs carry into plain transparent pixels (26.3 draws the crosshair with the same invert
+  pixels that many 1.7/1.8 crosshairs carry into plain transparent pixels (26.4 draws the crosshair with the same invert
   blend as 1.8, where black changes nothing). The visible crosshair is not touched. Packs you converted with an earlier version
   keep their old crosshair until you convert them again.
 
@@ -38,20 +38,16 @@ off on its own.
   `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your current ladder has it (a server
   without the flag = off); everywhere else nothing changes. Works next to OverflowAnimations' hit/mine while eating.
 - **Sprint Crit Particles (1.8)** (Nexus Players only): on ladders with 1.7 combat, a critical hit while sprinting (a
-  sprint-jump hit) shows its particles the moment you hit, like on a 1.8 client. Minecraft 26.3 never shows a crit
+  sprint-jump hit) shows its particles the moment you hit, like on a 1.8 client. Minecraft 26.4 never shows a crit
   while sprinting on your own screen, so on servers that count sprint crits (1.7/1.8 rules) they only appeared when the
   server's answer came back, one ping later. Only what your screen shows changes; nothing extra is sent. On by default;
   only on `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your current ladder counts sprint
   crits.
-- **1.8 Movement Catch-up** (Nexus Players only): on ladders with 1.7 combat, other players are drawn like a 1.8 client
-  draws them: never a step behind for long. Minecraft 26.3 queues other players' moves, and after a little network
-  jitter it can keep showing them one tick (50 ms) late until they stop moving; their knockback then shows later too.
-  With this on, a queue that has stayed a step behind for a few ticks (the server says how many) plays that step at
-  once. Only how others are drawn changes; nothing extra is sent. Read when the game starts (the mod tells the server it
-  draws players this way), so a change takes effect after a restart of the game. Only on `nexusplayers.net` and `mc.nexusplayers.net`, and only when the server says your ladder supports it.
+- **1.8 Movement Catch-up:** only in the versions for Minecraft 26.3. 26.4 changed how it draws other players and no longer
+  keeps them a step behind after network jitter, so the setting is greyed out here (your choice is kept for 26.3).
 - **Low Latency Mode** (every server, off by default): like NVIDIA Reflex on. The game waits for your graphics card to
   finish each frame before it starts the next one, so finished frames can't queue up between your mouse and the screen
-  (Minecraft 26.3 lets up to two frames queue). Helps when your graphics card is the slow side (shaders, high
+  (Minecraft 26.4 lets up to two frames queue). Helps when your graphics card is the slow side (shaders, high
   resolution, a weaker card); costs some frames per second and changes nothing when your processor is the slow side,
   which is why it's off by default. Only your own screen changes; nothing is sent differently.
 - **Hurt Camera slider:** how much the screen shakes when you take damage (vanilla is 14, 0 turns it off).
@@ -75,7 +71,8 @@ off on its own.
 
 **Resource packs** (the pack manager is off by default, since Lunar Client has its own; on by default on OneClient)
 - Pack Manager with folders, search, drag and drop, dropping pack files in, shift-click to delete, and the 1.8 pack freeze.
-- Pack Converter: turns 1.7/1.8 packs into 26.3 packs on your PC (your old packs stay as they are).
+- Pack Converter: turns 1.7/1.8 packs into 26.4 packs on your PC (your old packs stay as they are; the converted
+  ones also work in 26.3).
 - Clear Glass, bright String Colour for tripwire traps.
 
 **Server suggestions**
@@ -93,14 +90,14 @@ off on its own.
 
 ## Install
 
-You need **Minecraft 26.3**, the **Fabric Loader** and **[Fabric API](https://modrinth.com/mod/fabric-api)**.
+You need **Minecraft 26.4.1**, the **Fabric Loader** and **[Fabric API](https://modrinth.com/mod/fabric-api)**.
 [Mod Menu](https://modrinth.com/mod/modmenu) is optional (it adds the Configure button).
 
 - **Fabric launcher or any Fabric instance:** put the jar from [Releases](https://github.com/Resister0/legacy-extras/releases)
   and Fabric API into your `mods` folder.
-- **Lunar Client:** version selector → 26.3 → Fabric add-on → add this jar and Fabric API.
+- **Lunar Client:** version selector → 26.4.1 → Fabric add-on → add this jar and Fabric API.
 
-- **OneClient:** add the jar to your 26.3 Fabric instance's mods (OneClient already has Fabric API and OneConfig).
+- **OneClient:** add the jar to your 26.4.1 Fabric instance's mods (OneClient already has Fabric API and OneConfig).
 
 **Settings:** Mod Menu → Nexus Classic → Configure, or bind **Open Nexus Classic Settings** in Options → Controls.
 On Lunar Client and plain Fabric (not OneClient, which has its right shift menu) you can also type **`/nexusclassic`** in
@@ -156,10 +153,11 @@ most 8 KB:
   changed list asks the player again. The client never answers.
 - `combat` (optional): `{"blockingEndsSprint": true, "legacyEatDrop": true, "sprintCrits": true, "lerpCatchUp": 4}`,
   the player's current ladder's 1.7 rules. Used only on Nexus Players' own addresses (Block-hit Sprint Reset, Q While
-  Eating, Sprint Crit Particles, 1.8 Movement Catch-up) and ignored everywhere else; a missing flag means off.
+  Eating, Sprint Crit Particles; 1.8 Movement Catch-up on 26.3) and ignored everywhere else; a missing flag means off.
   `lerpCatchUp` is a whole number of ticks, 1 to 16. A server should send it only if it sends other players' movement
   as 1-tick steps and takes into account that such clients draw players with this rule; the client announces it by
-  listening on `nexusclassic:catchup` (nothing is ever sent on it).
+  listening on `nexusclassic:catchup` (nothing is ever sent on it). The builds for 26.4 don't have the rule and never
+  listen there.
 
 Sending it from a Paper plugin:
 

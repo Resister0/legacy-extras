@@ -3,7 +3,6 @@ package io.github.resister.potpvputils.mixin;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.function.BiConsumer;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -47,11 +46,11 @@ public abstract class FolderRepositorySourceMixin {
 	}
 
 	@WrapOperation(method = "discoverPacks", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/server/packs/repository/FolderRepositorySource$FolderPackDetector;detectPackResources(Ljava/nio/file/Path;Ljava/util/List;)Ljava/lang/Object;"),
+		target = "Lnet/minecraft/server/packs/repository/FolderRepositorySource$FolderPackDetector;detectPackResources(Ljava/nio/file/Path;)Ljava/lang/Object;"),
 		require = 0)
-	private static Object potpvputils$searchSubfolders(@Coerce Object detector, Path path, List<?> symlinks, Operation<Object> original,
+	private static Object potpvputils$searchSubfolders(@Coerce Object detector, Path path, Operation<Object> original,
 			@Local(argsOnly = true) DirectoryValidator validator, @Local(argsOnly = true) BiConsumer<Path, Pack.ResourcesSupplier> output) {
-		Object found = original.call(detector, path, symlinks);
+		Object found = original.call(detector, path); // throws for a forbidden link: vanilla logs and skips it
 		if (found != null) return found;
 
 		String name = path.getFileName() == null ? "" : path.getFileName().toString();

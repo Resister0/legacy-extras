@@ -72,9 +72,10 @@ public final class OneConfigSupport {
 		}
 	}
 
-	// A setting on both: in the store, and not one that only matters without OneConfig
+	// A setting on both: in the store, not one that only matters without OneConfig, and one this Minecraft version has
 	static boolean shared(Field f) {
-		return PotPvPUtilsConfig.isSetting(f) && !PotPvPUtilsConfig.withoutOneConfigOnly(f);
+		return PotPvPUtilsConfig.isSetting(f) && !PotPvPUtilsConfig.withoutOneConfigOnly(f)
+			&& !PotPvPUtilsConfig.notInThisVersion(f);
 	}
 
 	// Store -> page

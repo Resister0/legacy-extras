@@ -44,7 +44,7 @@ public final class OptionsLayout {
 		for (AbstractWidget w : widgets) {
 			Kind kind = kindOf(w);
 			if (kind != null) byKind.putIfAbsent(kind, w);
-			else if (w.visible && (w instanceof AbstractButton || w instanceof AbstractSliderButton)) unknown.add(w);
+			else if (w.isVisible() && (w instanceof AbstractButton || w instanceof AbstractSliderButton)) unknown.add(w);
 		}
 		Kind[] needed = {Kind.SKIN, Kind.SOUNDS, Kind.VIDEO, Kind.CONTROLS, Kind.LANGUAGE, Kind.CHAT, Kind.PACKS, Kind.DONE};
 		for (Kind k : needed) {
@@ -72,7 +72,7 @@ public final class OptionsLayout {
 
 		// Remember everything, to undo
 		Map<AbstractWidget, int[]> original = new HashMap<>();
-		for (AbstractWidget w : widgets) original.put(w, new int[] {w.getX(), w.getY(), w.visible ? 1 : 0});
+		for (AbstractWidget w : widgets) original.put(w, new int[] {w.getX(), w.getY(), w.isVisible() ? 1 : 0});
 
 		List<AbstractWidget> moved = new ArrayList<>(topRow);
 		int leftX = Integer.MAX_VALUE;
@@ -101,20 +101,20 @@ public final class OptionsLayout {
 		for (Kind k : new Kind[] {Kind.TELEMETRY, Kind.CREDITS}) {
 			AbstractWidget w = byKind.get(k);
 			if (w != null) {
-				w.visible = false;
+				w.setVisible(false);
 				hidden.add(w);
 			}
 		}
 
 		// Another mod's button overlapping a moved one: put everything back
 		for (AbstractWidget other : widgets) {
-			if (!other.visible || moved.contains(other) || hidden.contains(other)) continue;
+			if (!other.isVisible() || moved.contains(other) || hidden.contains(other)) continue;
 			if (!(other instanceof AbstractButton || other instanceof AbstractSliderButton)) continue;
 			for (AbstractWidget w : moved) {
-				if (w.visible && overlaps(w, other)) {
+				if (w.isVisible() && overlaps(w, other)) {
 					for (Map.Entry<AbstractWidget, int[]> e : original.entrySet()) {
 						e.getKey().setPosition(e.getValue()[0], e.getValue()[1]);
-						e.getKey().visible = e.getValue()[2] == 1;
+						e.getKey().setVisible(e.getValue()[2] == 1);
 					}
 					PotPvPUtils.LOGGER.info("OptiFine 1.7 Options Menu skipped: another mod's button is in the way ({})", other.getMessage().getString());
 					return;

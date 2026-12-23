@@ -17,6 +17,7 @@ import io.github.resister.potpvputils.PotPvPUtils;
 import io.github.resister.potpvputils.PotPvPUtilsConfig;
 import io.github.resister.potpvputils.mixin.PackAccessor;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -24,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -638,18 +638,19 @@ public class PackManagerScreen extends Screen {
 	// ---------- drawing ----------
 
 	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+	public void extractBackground(GuiGraphicsExtractor graphics) {
 		if ("Transparent".equals(config().packBackground) && this.minecraft.level != null) {
 			// The plain 1.8-style dark gradient over the world, no blur
 			graphics.fillGradient(0, 0, this.width, this.height, 0xC0101010, 0xD0101010);
 			return;
 		}
-		super.extractBackground(graphics, mouseX, mouseY, partialTick);
+		super.extractBackground(graphics);
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+		int mouseX = graphics.mouseX(), mouseY = graphics.mouseY();
 
 		graphics.text(this.font, this.title.getString(), this.width / 2 - this.font.width(this.title.getString()) / 2, 8, WHITE, true);
 		boolean shift = this.minecraft.hasShiftDown();
@@ -713,7 +714,7 @@ public class PackManagerScreen extends Screen {
 	}
 
 	private void drawPack(GuiGraphicsExtractor graphics, Pack pack, int x, int y, boolean hover, int mouseX, boolean left, boolean shift) {
-		graphics.blit(RenderPipelines.GUI_TEXTURED, PackIcons.get(pack), x + 2, y + 2, 0.0F, 0.0F, ICON, ICON, ICON, ICON);
+		graphics.blit(GuiPipeline.TEXTURED, PackIcons.get(pack), x + 2, y + 2, 0.0F, 0.0F, ICON, ICON, ICON, ICON);
 		// "compatible" here = draw it normally (Hide Incompatible Warning shows old packs like any other pack)
 		boolean compatible = pack.getCompatibility().isCompatible() || config().hideIncompatibleWarning;
 		if (hover && mouseX < x + ICON + 2) {

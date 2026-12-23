@@ -3,12 +3,11 @@ package io.github.resister.potpvputils;
 import java.io.InputStream;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
@@ -71,7 +70,7 @@ public final class ShinyPots {
 					img.setPixel(x, y, (lum * a / 255) << 24 | soften(c1 * 255 / lum) << 16 | soften(c2 * 255 / lum) << 8 | soften(c3 * 255 / lum));
 				}
 			}
-			mc.getTextureManager().register(SHINE, new DynamicTexture(() -> "Shiny Pots glint", img));
+			GameTextures.register(SHINE, img);
 			shineReady = true;
 		} catch (Throwable t) {
 			shineFailed = true;
@@ -147,8 +146,8 @@ public final class ShinyPots {
 		// The texture doesn't repeat by itself, so the piece is drawn in two parts where it wraps around.
 		int u = (int) (progress * TEX);
 		int first = Math.min(32, TEX - u);
-		graphics.blit(RenderPipelines.GUI_TEXTURED, SHINE, -16, -16, u, 0.0F, first, 32, TEX, TEX, color);
-		if (first < 32) graphics.blit(RenderPipelines.GUI_TEXTURED, SHINE, -16 + first, -16, 0.0F, 0.0F, 32 - first, 32, TEX, TEX, color);
+		graphics.blit(GuiPipeline.TEXTURED, SHINE, -16, -16, u, 0.0F, first, 32, TEX, TEX, color);
+		if (first < 32) graphics.blit(GuiPipeline.TEXTURED, SHINE, -16 + first, -16, 0.0F, 0.0F, 32 - first, 32, TEX, TEX, color);
 		pose.popMatrix();
 	}
 }

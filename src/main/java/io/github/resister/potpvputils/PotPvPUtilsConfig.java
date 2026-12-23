@@ -14,6 +14,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.resister.potpvputils.config.Button;
 import io.github.resister.potpvputils.config.Dropdown;
+import io.github.resister.potpvputils.config.NotInThisVersion;
 import io.github.resister.potpvputils.config.Slider;
 import io.github.resister.potpvputils.config.Switch;
 import io.github.resister.potpvputils.config.WithoutOneConfig;
@@ -46,6 +47,7 @@ public class PotPvPUtilsConfig {
 		subcategory = "Hit Delay Fix")
 	public boolean legacySprintCrits = true;
 
+	@NotInThisVersion("Not on Minecraft 26.4: the game changed how it draws other players and no longer keeps them a step behind, so there is nothing to catch up. Your choice is kept for the 26.3 version.")
 	@Switch(title = "1.8 Movement Catch-up", description = "On Nexus Players only (nexusplayers.net), on ladders with 1.7 combat: other players are never drawn a step behind for long, so their movement and knockback show as soon as on a 1.8 client (about one tick, 50 ms, sooner after a bit of lag). Only how others are drawn changes. The server tells the mod when this applies; elsewhere nothing changes. A change takes effect after restarting the game.",
 		subcategory = "Hit Delay Fix")
 	public boolean legacyCatchUp = true;
@@ -74,7 +76,7 @@ public class PotPvPUtilsConfig {
 		subcategory = "Server List")
 	public boolean moveServerLinks = true;
 
-	@Switch(title = "Keep Menus Open on World Change", description = "When a server moves you to another world (lobby to game etc.), the menu you had open (pause menu, Options...) comes back after the loading screen. Chat already stays open in 26.3. Inventories and chests still close.",
+	@Switch(title = "Keep Menus Open on World Change", description = "When a server moves you to another world (lobby to game etc.), the menu you had open (pause menu, Options...) comes back after the loading screen. Chat already stays open by itself. Inventories and chests still close.",
 		subcategory = "Server List")
 	public boolean keepScreensOnWorldChange = true;
 
@@ -122,7 +124,7 @@ public class PotPvPUtilsConfig {
 		subcategory = "Resource Packs")
 	public boolean packManager = false;
 
-	@Button(title = "Pack Converter", description = "Turns 1.7 / 1.8 resource packs into 26.3 packs on your PC. Pick the folder with the old packs and the folder the new ones go to. Your old packs stay as they are.",
+	@Button(title = "Pack Converter", description = "Turns 1.7 / 1.8 resource packs into 26.4 packs on your PC. Pick the folder with the old packs and the folder the new ones go to. Your old packs stay as they are.",
 		subcategory = "Resource Packs", text = "Open")
 	public void openPackConverter() {
 		io.github.resister.potpvputils.respack.PackConverterScreen.open();
@@ -275,6 +277,11 @@ public class PotPvPUtilsConfig {
 	// A setting that only matters without OneConfig (hidden on OneClient)
 	public static boolean withoutOneConfigOnly(Field f) {
 		return f.isAnnotationPresent(WithoutOneConfig.class);
+	}
+
+	// A setting that does nothing on this Minecraft version (greyed out, its value only kept)
+	public static boolean notInThisVersion(Field f) {
+		return f.isAnnotationPresent(NotInThisVersion.class);
 	}
 
 	public static PotPvPUtilsConfig load(boolean oneConfig) {

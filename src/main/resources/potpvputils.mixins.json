@@ -11,7 +11,6 @@
 		"GameRendererMixin",
 		"GuiGraphicsExtractorMixin",
 		"GuiMixin",
-		"InterpolationDataMixin",
 		"JoinMultiplayerScreenAccessor",
 		"JoinMultiplayerScreenMixin",
 		"LocalPlayerMixin",
@@ -26,9 +25,7 @@
 		"RenderFrameMixin",
 		"SDLEventHandlerMixin",
 		"ScreenEscapeMixin",
-		"ShiftDoubleClickMixin",
-		"StepAccessor",
-		"SteppedInterpolationHandlerMixin"
+		"ShiftDoubleClickMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

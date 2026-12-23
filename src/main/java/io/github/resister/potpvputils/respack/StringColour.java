@@ -114,7 +114,7 @@ public final class StringColour {
 
 	private static void upload(int[] base) {
 		Minecraft mc = Minecraft.getInstance();
-		GpuTexture texture = mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).getTexture();
+		GpuTexture texture = mc.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS).textureView().texture();
 		int atlasWidth = texture.getWidth(0);
 		int atlasHeight = texture.getHeight(0);
 		int x0 = Math.round(sprite.getU0() * atlasWidth);

@@ -11,8 +11,8 @@ import io.github.resister.potpvputils.PotPvPUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -98,7 +98,7 @@ public final class Apollo {
 		net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents.START.register((handler, client) -> client.execute(Apollo::clear));
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> drawBoxes());
 		LevelRenderEvents.COLLECT_SUBMITS.register(Apollo::drawLabels);
-		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("potpvputils", "apollo"), (graphics, delta) -> renderHud(graphics));
+		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("potpvputils", "apollo"), graphics -> renderHud(graphics));
 	}
 
 	public static void clear() {
@@ -277,7 +277,7 @@ public final class Apollo {
 
 	// Labels are drawn in the world (like nametags, through walls), with this frame's exact camera, so they stay
 	// glued to the spot instead of being a picture re-placed on the HUD every frame (that's what made them twitch).
-	private static void drawLabels(LevelRenderContext context) {
+	private static void drawLabels(LevelSubmitContext context) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null || PotPvPUtils.config == null || !PotPvPUtils.config.apolloWaypoints || WAYPOINTS.isEmpty()) return;
 		CameraRenderState camera = context.levelState().cameraRenderState;

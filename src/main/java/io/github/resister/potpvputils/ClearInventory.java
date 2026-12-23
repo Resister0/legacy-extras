@@ -9,7 +9,7 @@ import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.inventory.Slot;
 
-// Clear Inventory (26.3 port of the 1.8.9 feature). Inventory backgrounds are big blits of a texture in
+// Clear Inventory (26.x port of the 1.8.9 feature). Inventory backgrounds are big blits of a texture in
 // textures/gui/container/ (the whole panel, or a chest's top and bottom halves). ClearInventoryBlitMixin skips those
 // (150+ pixels wide, so small pieces like the furnace arrow, brewing bubbles and enchanting buttons still draw; most of
 // those are sprites anyway) and draws thin dark lines around the skipped piece and around every slot inside it instead,

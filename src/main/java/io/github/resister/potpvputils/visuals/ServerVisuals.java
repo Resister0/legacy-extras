@@ -32,12 +32,6 @@ import net.minecraft.resources.Identifier;
 public final class ServerVisuals {
 
 	public static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("nexusclassic", "visuals");
-	// #1432: listened to only while 1.8 Movement Catch-up is on. The server never sends anything on it; the listening alone
-	// (Fabric announces it when joining) tells the server this client follows the catch-up rule, so the server knows how this client
-	// draws other players. The setting is read once when the game starts (the
-	// announcement can't be taken back while connected), so changing it takes effect after a restart of the game.
-	public static final Identifier CATCH_UP_CHANNEL = Identifier.fromNamespaceAndPath("nexusclassic", "catchup");
-
 	// The mods whose settings a server may suggest. Another mod later = one more VisualTarget here.
 	public static final List<VisualTarget> TARGETS = List.of(new NexusClassicTarget(), new OverflowAnimationsTarget());
 
@@ -63,30 +57,11 @@ public final class ServerVisuals {
 		}
 	}
 
-	// The catch-up channel's payload: never sent by servers, read and dropped if one does
-	private record CatchUpPayload() implements CustomPacketPayload {
-		static final Type<CatchUpPayload> TYPE = new Type<>(CATCH_UP_CHANNEL);
-		static final StreamCodec<RegistryFriendlyByteBuf, CatchUpPayload> CODEC = StreamCodec.of(
-			(buf, payload) -> {
-			},
-			buf -> {
-				buf.skipBytes(buf.readableBytes());
-				return new CatchUpPayload();
-			});
-
-		@Override
-		public Type<? extends CustomPacketPayload> type() {
-			return TYPE;
-		}
-	}
-
 	// A suggestion waiting to be shown (when no other screen is open)
 	record Pending(String key, String handled, Suggestion suggestion, ServerMemory.Plan plan, String name) {
 	}
 
 	private static ServerMemory memory;
-	// The catch-up channel was announced (the setting as it was when the game started): the server may then rely on it
-	private static boolean catchUpListening;
 	private static Pending pending;
 	private static int pendingTicks;
 	private static String lastHandled;
@@ -101,17 +76,10 @@ public final class ServerVisuals {
 	public static void register() {
 		memory = ServerMemory.load(FabricLoader.getInstance().getConfigDir().resolve("potpvputils-servers.json"));
 		if (PotPvPUtils.config == null || !(PotPvPUtils.config.serverSuggestions || PotPvPUtils.config.blockHitSprintReset
-			|| PotPvPUtils.config.legacyEatDrop || PotPvPUtils.config.legacySprintCrits || PotPvPUtils.config.legacyCatchUp)) return;
+			|| PotPvPUtils.config.legacyEatDrop || PotPvPUtils.config.legacySprintCrits)) return;
 		try {
 			PayloadTypeRegistry.clientboundPlay().register(VisualsPayload.TYPE, VisualsPayload.CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(VisualsPayload.TYPE, (payload, context) -> context.client().execute(() -> receive(payload)));
-			if (PotPvPUtils.config.legacyCatchUp) {
-				catchUpListening = true;
-				PayloadTypeRegistry.clientboundPlay().register(CatchUpPayload.TYPE, CatchUpPayload.CODEC);
-				ClientPlayNetworking.registerGlobalReceiver(CatchUpPayload.TYPE, (payload, context) -> {
-					// nothing is expected here; the registration is the message
-				});
-			}
 		} catch (Throwable t) {
 			PotPvPUtils.LOGGER.warn("Nexus Classic: couldn't listen on {} ({}); server suggestions are off", CHANNEL, t.toString());
 			return;
@@ -122,10 +90,6 @@ public final class ServerVisuals {
 		}));
 		// Proxy server switch with a loading screen: back to the configuration phase. The next server sends its own message.
 		ClientConfigurationConnectionEvents.START.register((handler, client) -> client.execute(ServerVisuals::leave));
-	}
-
-	public static boolean catchUpListening() {
-		return catchUpListening;
 	}
 
 	public static ServerMemory memory() {
@@ -155,7 +119,7 @@ public final class ServerVisuals {
 			return;
 		}
 		LegacyUse.setServerFlags(s.blockingEndsSprint(), s.legacyEatDrop());
-		LegacyHits.setServerFlags(s.sprintCrits(), s.lerpCatchUp());
+		LegacyHits.setServerFlags(s.sprintCrits());
 		if (PotPvPUtils.config == null || !PotPvPUtils.config.serverSuggestions || memory == null) return;
 		String address = address();
 		if (address == null) return; // single player / LAN

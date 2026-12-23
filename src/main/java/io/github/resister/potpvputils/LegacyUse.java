@@ -16,13 +16,13 @@ import net.minecraft.world.item.ItemUseAnimation;
 // no sprint while using an item, like 1.7.
 //
 // Swords (#1336, setting Block-hit Sprint Reset, flag blockingEndsSprint): the moment you block, the client stops
-// sprinting and sends STOP_SPRINTING (1.7 did that itself; the 26.3 client keeps sprinting until the server's "you are
+// sprinting and sends STOP_SPRINTING (1.7 did that itself; the 26.x client keeps sprinting until the server's "you are
 // using an item" comes back a ping later). It can't sprint while blocking; letting go is left to vanilla's sprint rules,
 // which match 1.7's.
 //
 // Food and drinks (#1337, setting Q While Eating, flag legacyEatDrop): a Q while eating gives the 1.8 free tick and
 // the release on letting go (EatDrop has the rules and why). No sprint while eating or drinking, free ticks included
-// (vanilla would start a sprint there because it isn't "using" for that tick). 26.3 keeps a running sprint while eating
+// (vanilla would start a sprint there because it isn't "using" for that tick). 26.x keeps a running sprint while eating
 // otherwise; OverflowAnimations' disable_sprint_item_use does the same for its users, so both together are harmless.
 public final class LegacyUse {
 

@@ -6,7 +6,7 @@ import java.lang.reflect.Method;
 import io.github.resister.potpvputils.PotPvPUtils;
 import net.minecraft.client.Minecraft;
 
-// 1.8 Pack Freeze. In 1.7/1.8 applying packs froze the game on the last frame until it was done. 26.3 keeps drawing
+// 1.8 Pack Freeze. In 1.7/1.8 applying packs froze the game on the last frame until it was done. 26.x keeps drawing
 // the world while it reloads, and with OneClient's setup the loading screen is gone right away, so for a moment the
 // old chunks are drawn with the new textures (scrambled blocks, red nametags). A debug build showed the textures are
 // replaced while frames keep being drawn, and the scramble happens with or without the old Faster Pack Applying.
@@ -50,7 +50,7 @@ public final class PackFreeze {
 			System.currentTimeMillis() - start, rebuilt);
 	}
 
-	// F3+A's "reload all chunks". It was LevelRenderer.allChanged() up to 1.21.x but isn't in 26.3 under that name,
+	// F3+A's "reload all chunks". It was LevelRenderer.allChanged() up to 1.21.x but isn't in 26.x under that name,
 	// so try likely names. If none fits, log LevelRenderer's no-argument methods once, to find the right one.
 	private static Method rebuildMethod;
 	private static boolean rebuildLookedUp;

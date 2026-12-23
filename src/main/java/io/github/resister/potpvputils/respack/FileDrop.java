@@ -14,7 +14,7 @@ import java.util.Locale;
 import io.github.resister.potpvputils.PotPvPUtils;
 
 // Drop pack zips / pack folders from your file manager onto the pack screen: they're copied into the folder you're in.
-// (26.3 windows report dropped files to the screen by themselves, see PackManagerScreen.onFilesDrop.)
+// (26.x windows report dropped files to the screen by themselves, see PackManagerScreen.onFilesDrop.)
 public final class FileDrop {
 
 	private FileDrop() {

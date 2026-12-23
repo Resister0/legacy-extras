@@ -7,7 +7,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 
 // Keep Menus Open on World Change: when a server moves you to another world (lobby -> game etc.), Minecraft shows the
-// loading screen, which throws away whatever menu was open. 26.3 brings chat back by itself, but not other menus.
+// loading screen, which throws away whatever menu was open. 26.x brings chat back by itself, but not other menus.
 // This remembers the open menu when the loading screen opens and puts it back when the loading screen closes.
 //
 // ONLY known menus are kept (allowlist): the pause menu (with its buttons), Options and everything inside it,

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-// Minecraft 26.3 reads a dropped file's path after SDL has already freed it, so the path it hands to
+// Minecraft 26.x reads a dropped file's path after SDL has already freed it, so the path it hands to
 // Screen.onFilesDrop is often garbage ("not a pack" about 3 times in 4). SDLEventHandlerMixin copies the path
 // out of the SDL event the moment it arrives; the pack screen uses these instead.
 public final class SdlDrops {

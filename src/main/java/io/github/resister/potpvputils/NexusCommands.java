@@ -39,7 +39,7 @@ public final class NexusCommands {
 		});
 	}
 
-	// The resource pack screen built the way 26.3's OptionsScreen does (javap of OptionsScreen.lambda$init$6 / applyPacks), with
+	// The resource pack screen built the way OptionsScreen does (26.3 and 26.4.1 alike: javap of OptionsScreen.lambda$init$6 / applyPacks), with
 	// no parent screen: Done goes back to the game. Pack Manager on: Gui.setScreen (GuiMixin) swaps it for PackManagerScreen
 	// and its Done button calls this same apply callback; off: it's vanilla's pack screen (or Lunar's own organiser).
 	private static Screen packScreen() {

@@ -30,8 +30,8 @@ import com.google.gson.JsonParser;
 // sword block as the end of a sprint, and has the 1.7 "Q while eating" rules (#1337). Also (#1432) "sprintCrits": true =
 // the server counts critical hits while sprinting, like 1.7/1.8 (the mod then shows their particles at once, as a 1.8
 // client did), and "lerpCatchUp": 1-16 = the server draws other players' movement already smoothed (one step per tick) and
-// knows about the mod's catch-up rule (CatchUp), so the mod may play a backlog of steps that has lasted that many ticks
-// (0 or missing = off). Only used on Nexus Players' own addresses (NexusAddress); a server resends the whole message when
+// knows about the mod's 1.8 Movement Catch-up (only the 26.3 builds have it: read here so the message stays the same, not
+// used). 0 or missing = off. Only used on Nexus Players' own addresses (NexusAddress); a server resends the whole message when
 // that changes. A missing flag = off.
 // No Minecraft classes, so it's unit-tested on its own.
 public record Suggestion(String name, String scope, String note, Map<String, Object> settings, List<String> skipped,

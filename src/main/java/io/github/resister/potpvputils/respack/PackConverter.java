@@ -16,13 +16,19 @@ import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-// 1.7 / 1.8 -> 26.3 pack converter, on the player's own PC (same code as the PackConverter tool and the web page).
+// 1.7 / 1.8 -> 26.4 pack converter, on the player's own PC (same code as the PackConverter tool and the web page).
 // Used by PackConverterScreen: scan(folder) lists the old packs (pack.mcmeta pack_format 1-3, zips and pack folders),
-// start(packs, target) writes "<name> (26.3).zip" for each into target on its own low-priority thread. Old packs are
+// start(packs, target) writes "<name> (26.4).zip" for each into target on its own low-priority thread. Old packs are
 // never changed; outputs that already exist are skipped. A toast says when it's done.
 public final class PackConverter {
 
 	private static final Logger LOG = LoggerFactory.getLogger("NexusClassic");
+	// The Minecraft version in the names of converted packs, and the pack formats they're good for: everything the converter
+	// writes has the same place in 26.3 (format 97) and 26.4 (104), so a converted pack works in both without a warning.
+	public static final String VERSION = "26.4";
+	private static final int FORMAT_MIN = 97, FORMAT_MAX = 104;
+	private static final Pattern OURS = Pattern.compile("(?i).*\\(26\\.[34]\\)(\\.zip)?");
+
 	static final String MC = "assets/minecraft/", T = MC + "textures/";
 
 	public static volatile boolean running;
@@ -53,7 +59,7 @@ public final class PackConverter {
 
 	// The file a pack is converted to
 	public static Path output(Path pack, Path target) {
-		return target.resolve(pack.getFileName().toString().replaceAll("(?i)\\.zip$", "") + " (26.3).zip");
+		return target.resolve(pack.getFileName().toString().replaceAll("(?i)\\.zip$", "") + " (" + VERSION + ").zip");
 	}
 
 	// false = already converting
@@ -132,7 +138,7 @@ public final class PackConverter {
 		}
 		for (Path p : entries) {
 			String name = p.getFileName().toString();
-			if (name.replaceAll("(?i)\\.zip$", "").endsWith("(26.3)")) continue; // our own output
+			if (OURS.matcher(name).matches()) continue; // our own output
 			try {
 				Boolean o = null;
 				if (Files.isDirectory(p)) {
@@ -361,7 +367,7 @@ public final class PackConverter {
 		return p;
 	}
 
-	// Sprite scaling metadata, same as vanilla 26.3's (a pack's own sprite doesn't use vanilla's .mcmeta)
+	// Sprite scaling metadata, same as vanilla 26.x's (a pack's own sprite doesn't use vanilla's .mcmeta)
 	static byte[] nineSlice(int w, int h, String border) {
 		return ("{\n  \"gui\": {\n    \"scaling\": {\n      \"type\": \"nine_slice\",\n      \"width\": " + w + ",\n      \"height\": " + h
 			+ ",\n      \"border\": " + border + "\n    }\n  }\n}\n").getBytes(StandardCharsets.UTF_8);
@@ -445,14 +451,14 @@ public final class PackConverter {
 		}
 
 		Map<String, byte[]> out = new HashMap<>();
-		String description = "\"Converted to 26.3\"";
+		String description = "\"Converted to " + VERSION + "\"";
 		try {
 			String meta = new String(src.get("pack.mcmeta"), StandardCharsets.UTF_8).replace("﻿", "");
 			String d = jsonValue(meta, "description");
 			if (d != null) description = d;
 		} catch (Exception ignored) {
 		}
-		out.put("pack.mcmeta", ("{\n  \"pack\": {\n    \"description\": " + description + ",\n    \"pack_format\": 97,\n    \"min_format\": 97,\n    \"max_format\": 97\n  }\n}\n").getBytes(StandardCharsets.UTF_8));
+		out.put("pack.mcmeta", ("{\n  \"pack\": {\n    \"description\": " + description + ",\n    \"pack_format\": " + FORMAT_MAX + ",\n    \"min_format\": " + FORMAT_MIN + ",\n    \"max_format\": " + FORMAT_MAX + "\n  }\n}\n").getBytes(StandardCharsets.UTF_8));
 		if (src.containsKey("pack.png")) out.put("pack.png", src.get("pack.png"));
 
 		for (var e : src.entrySet()) {
@@ -461,7 +467,7 @@ public final class PackConverter {
 			if (SPLIT.contains(p) || (p.endsWith(".mcmeta") && SPLIT.contains(p.substring(0, p.length() - 7)))) continue;
 			String np = mapPath(p);
 			if (np != null) out.put(np, e.getValue());
-			// 26.3 has ink sac / lapis / cocoa / bone meal separate from black / blue / brown / white dye: give it to both
+			// 26.x has ink sac / lapis / cocoa / bone meal separate from black / blue / brown / white dye: give it to both
 			Matcher dye = P_OLD_DYE.matcher(p);
 			if (dye.matches()) out.put(T + "item/" + dye.group(1) + "_dye" + dye.group(2), e.getValue());
 		}
@@ -471,7 +477,7 @@ public final class PackConverter {
 		safe(() -> inventory(src, out));
 		safe(() -> particleSheets(src, out));
 		if (src.containsKey(T + "misc/enchanted_item_glint.png")) {
-			// 1.8 drew the glint tinted purple in code (colour 0.5, 0.25, 0.8); 26.3 uses the texture's own colours
+			// 1.8 drew the glint tinted purple in code (colour 0.5, 0.25, 0.8); 26.x uses the texture's own colours
 			byte[] glint = safeTint(src.get(T + "misc/enchanted_item_glint.png"));
 			out.put(T + "misc/enchanted_glint_item.png", glint);
 			out.put(T + "misc/enchanted_glint_armor.png", glint);
@@ -637,7 +643,7 @@ public final class PackConverter {
 		sprite(out, "hud/hotbar_selection", crop(b, s, 0, 22, 24, 23));
 	}
 
-	// Crosshair tidy-up (1.0.30). 26.3 draws the crosshair with the invert blend (ONE_MINUS_DST_COLOR, ONE_MINUS_SRC_COLOR),
+	// Crosshair tidy-up (1.0.30). 26.x draws the crosshair with the invert blend (ONE_MINUS_DST_COLOR, ONE_MINUS_SRC_COLOR),
 	// the same as 1.8 did: the colour is used at full strength whatever the alpha, black changes nothing, anything else inverts
 	// what is behind it. Many 1.7/1.8 packs keep an opaque black background in the crosshair (invisible in that blend) and
 	// faint anti-aliasing pixels that 1.8's alpha test (below 10 %) dropped. Both are turned into plain transparent pixels, so
@@ -788,7 +794,7 @@ public final class PackConverter {
 		}
 	}
 
-	// 1.8: 256 x 256 sheet with the logo in two halves; 26.3: one 274 x 64 picture
+	// 1.8: 256 x 256 sheet with the logo in two halves; 26.x: one 274 x 64 picture
 	static void titleLogo(Map<String, byte[]> src, Map<String, byte[]> out) throws IOException {
 		byte[] d = src.get(T + "gui/title/minecraft.png");
 		if (d == null) return;
@@ -894,7 +900,7 @@ public final class PackConverter {
 		}
 	}
 
-	// 1.8 tabs are 28 wide, 26.3's 26: new tab n from old column 0,1,2,3,4,4,5; left 14 px, then the right 14 px at x 12
+	// 1.8 tabs are 28 wide, 26.x's 26: new tab n from old column 0,1,2,3,4,4,5; left 14 px, then the right 14 px at x 12
 	static void creativeTabs(Map<String, byte[]> src, Map<String, byte[]> out) throws IOException {
 		byte[] d = src.get(T + "gui/container/creative_inventory/tabs.png");
 		if (d == null) return;
@@ -966,7 +972,7 @@ public final class PackConverter {
 		}
 	}
 
-	// 26.3 colours water itself: the picture has to be gray
+	// 26.x colours water itself: the picture has to be gray
 	static void water(Map<String, byte[]> out) throws IOException {
 		for (String n : new String[] { "water_still", "water_flow", "water_overlay" }) {
 			byte[] d = out.get(T + "block/" + n + ".png");
@@ -983,7 +989,7 @@ public final class PackConverter {
 		}
 	}
 
-	// The line lies down in 1.8 and stands up in 26.3 (line0 and line1); the dot is only the middle of the cross
+	// The line lies down in 1.8 and stands up in 26.x (line0 and line1); the dot is only the middle of the cross
 	static void redstone(Map<String, byte[]> src, Map<String, byte[]> out) throws IOException {
 		byte[] d = src.get(T + "blocks/redstone_dust_line.png");
 		if (d != null) {
@@ -1005,7 +1011,7 @@ public final class PackConverter {
 		}
 	}
 
-	// 1.8 patterns are white on black and red = how much shows; 26.3 uses alpha, coloured like the pack's banner_base
+	// 1.8 patterns are white on black and red = how much shows; 26.x uses alpha, coloured like the pack's banner_base
 	static void banners(Map<String, byte[]> out) throws IOException {
 		String dir = T + "entity/banner/";
 		byte[] baseData = out.get(dir + "banner_base.png");

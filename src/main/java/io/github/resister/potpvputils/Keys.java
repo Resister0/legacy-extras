@@ -10,7 +10,7 @@ import net.minecraft.resources.Identifier;
 
 // Normal Minecraft key binds on every client, OneClient too (Options > Controls > Key Binds, own "Nexus Classic"
 // category; the old OneClient edition used OneConfig's binds, importOldKeys moves them over once): Freelook (Left Alt) and Open Nexus Classic Settings (unbound, for when Mod Menu isn't there).
-// (No InputConstants.Type.KEYSYM in 26.3: the 3-argument KeyMapping constructor picks the keyboard type itself.)
+// (No InputConstants.Type.KEYSYM in 26.x: the 3-argument KeyMapping constructor picks the keyboard type itself.)
 // Registered through Fabric API's key mapping helper, looked up by name because it was renamed for 26.x
 // (keymapping.v1.KeyMappingHelper, before that keybinding.v1.KeyBindingHelper).
 public final class Keys {

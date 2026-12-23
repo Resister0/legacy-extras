@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// Drag to Reorder Servers: a saved server row's own click and per-frame drawing (same methods PolyPlus hooks on 26.3).
+// Drag to Reorder Servers: a saved server row's own click and per-frame drawing (26.4: the mouse position comes from the graphics object).
 @Mixin(ServerSelectionList.OnlineServerEntry.class)
 public abstract class OnlineServerEntryMixin {
 
@@ -20,7 +20,7 @@ public abstract class OnlineServerEntryMixin {
 	}
 
 	@Inject(method = "extractContent", at = @At("RETURN"), require = 0)
-	private void potpvputils$frame(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float tickDelta, CallbackInfo ci) {
-		ServerDrag.onRowFrame((ServerSelectionList.OnlineServerEntry) (Object) this, graphics, mouseX, mouseY);
+	private void potpvputils$frame(GuiGraphicsExtractor graphics, boolean hovered, CallbackInfo ci) {
+		ServerDrag.onRowFrame((ServerSelectionList.OnlineServerEntry) (Object) this, graphics, graphics.mouseX(), graphics.mouseY());
 	}
 }

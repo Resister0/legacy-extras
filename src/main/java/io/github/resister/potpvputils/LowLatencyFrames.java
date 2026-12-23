@@ -6,7 +6,7 @@ import java.util.function.Supplier;
 // Low Latency Mode (#1432, 1.0.28): at most one frame on its way to the screen, like NVIDIA Reflex's "max pre-rendered
 // frames 1" (without its driver-side sleep).
 //
-// Why: 26.3 draws through Blaze3D/renderpearl. Its Vulkan backend lets the CPU start the next frame while the GPU is
+// Why: 26.x draws through Blaze3D/renderpearl. Its Vulkan backend lets the CPU start the next frame while the GPU is
 // still drawing up to two older ones (VulkanCommandEncoder.submit waits only for submit index - 2), and the OpenGL
 // backend leaves the queue to the driver. When the GPU is the slow side (shaders, high resolution, a weak GPU), frames
 // wait in that queue and what you see is that much older than your mouse and the newest packets. 1.8's fixed-function

@@ -141,8 +141,8 @@ public class PotPvPConfigScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+	public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		int maxW = 2 * 150 + 10 - 66;
 		for (Row r : this.rows) {
 			graphics.text(this.font, this.font.plainSubstrByWidth(r.text(), maxW), r.x(), r.y(), 0xFFFFFFFF, true);
@@ -163,6 +163,15 @@ public class PotPvPConfigScreen extends Screen {
 	}
 
 	private static net.minecraft.client.gui.components.AbstractWidget widgetFor(PotPvPUtilsConfig config, Field f, int x, int y, int w) {
+		NotInThisVersion missing = f.getAnnotation(NotInThisVersion.class);
+		if (missing != null) {
+			// Greyed out, its tooltip says why; the saved value stays as it is
+			net.minecraft.client.gui.components.Button off = net.minecraft.client.gui.components.Button.builder(
+					Component.literal(f.getAnnotation(Switch.class).title() + ": n/a"), b -> { })
+				.bounds(x, y, w, 20).tooltip(Tooltip.create(Component.literal(missing.value()))).build();
+			off.active = false;
+			return off;
+		}
 		Switch sw = f.getAnnotation(Switch.class);
 		if (sw != null) {
 			net.minecraft.client.gui.components.Button button = net.minecraft.client.gui.components.Button.builder(

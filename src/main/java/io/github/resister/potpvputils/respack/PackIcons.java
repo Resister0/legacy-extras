@@ -7,8 +7,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import io.github.resister.potpvputils.GameTextures;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackMetadataResources;
 import net.minecraft.server.packs.repository.Pack;
@@ -40,7 +40,7 @@ public final class PackIcons {
 		// Free the old icon's texture (it was kept in memory for the whole session before)
 		if (old != null && old != UNKNOWN) {
 			try {
-				Minecraft.getInstance().getTextureManager().release(old);
+				GameTextures.release(old);
 			} catch (Throwable ignored) {
 				// Not loaded any more
 			}
@@ -63,7 +63,7 @@ public final class PackIcons {
 		}, Util.backgroundExecutor()).thenAcceptAsync(image -> {
 			if (image == null) return;
 			Identifier location = Identifier.fromNamespaceAndPath("potpvputils", "pack_icon/" + (counter++) + "_" + safe(id));
-			mc.getTextureManager().register(location, new DynamicTexture(location::toString, image));
+			GameTextures.register(location, image);
 			ICONS.put(id, location);
 		}, mc);
 	}

@@ -38,7 +38,7 @@ dependencies {
 	// OneConfig is optional at runtime too: OneClient ships it (and Kotlin). Only the classes in the oneconfig package use
 	// it, and they're only loaded when OneConfig is there (OneConfigSupport). Not transitive: OneConfig pulls in dozens
 	// of libraries (Compose, Hypixel API...) we don't need to compile.
-	compileOnly("org.polyfrost.oneconfig:${project.minecraft_version}-fabric:${project.oneconfig_version}") { transitive = false }
+	compileOnly("org.polyfrost.oneconfig:${project.oneconfig_minecraft}-fabric:${project.oneconfig_version}") { transitive = false }
 	['config', 'config-impl', 'hud', 'ui', 'utils', 'events'].each { module ->
 		compileOnly("org.polyfrost.oneconfig:${module}:${project.oneconfig_version}") { transitive = false }
 		testImplementation("org.polyfrost.oneconfig:${module}:${project.oneconfig_version}") { transitive = false }

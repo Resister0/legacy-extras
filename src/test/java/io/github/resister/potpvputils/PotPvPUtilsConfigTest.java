@@ -45,6 +45,16 @@ class PotPvPUtilsConfigTest {
 		return JsonParser.parseString(Files.readString(ours)).getAsJsonObject();
 	}
 
+	// The same file is used by the builds for other Minecraft versions: a setting this one doesn't have keeps its value
+	@Test
+	void aSettingThisVersionDoesNotHaveKeepsItsSavedValue() throws Exception {
+		write(ours, "{\"legacyCatchUp\": false, \"" + PotPvPUtilsConfig.IMPORTED_KEY + "\": true}");
+		PotPvPUtilsConfig.load(ours, game, false);
+		assertFalse(saved().get("legacyCatchUp").getAsBoolean());
+		assertTrue(PotPvPUtilsConfig.notInThisVersion(PotPvPUtilsConfig.class.getField("legacyCatchUp")));
+		assertFalse(PotPvPUtilsConfig.notInThisVersion(PotPvPUtilsConfig.class.getField("hitDelayFix")));
+	}
+
 	@Test
 	void freshOnLunarOrFabricUsesTheCodeDefaults() throws Exception {
 		PotPvPUtilsConfig c = PotPvPUtilsConfig.load(ours, game, false);
