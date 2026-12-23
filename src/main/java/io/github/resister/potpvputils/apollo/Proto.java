@@ -49,8 +49,15 @@ final class Proto {
 		return r;
 	}
 
+	// A length that doesn't fit in what's left is broken data. (A negative one used to move the reader back: an endless loop.)
+	private int length() {
+		long n = varint();
+		if (n < 0 || n > end - p) throw new IllegalStateException("bad length");
+		return (int) n;
+	}
+
 	byte[] bytes() {
-		int n = (int) varint();
+		int n = length();
 		byte[] o = Arrays.copyOfRange(b, p, p + n);
 		p += n;
 		return o;
@@ -61,7 +68,7 @@ final class Proto {
 	}
 
 	Proto message() {
-		int n = (int) varint();
+		int n = length();
 		Proto m = new Proto(b, p, n);
 		p += n;
 		return m;
@@ -71,7 +78,10 @@ final class Proto {
 		switch (wire) {
 			case 0 -> varint();
 			case 1 -> p += 8;
-			case 2 -> p += (int) varint();
+			case 2 -> {
+				int n = length(); // first: "p += length()" takes p from before the length was read, and ends up too early
+				p += n;
+			}
 			case 5 -> p += 4;
 			default -> throw new IllegalStateException("bad wire type " + wire);
 		}

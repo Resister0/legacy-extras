@@ -215,6 +215,26 @@ public class NexusClassicPage extends Config {
 		subcategory = "Lunar Features (Apollo)")
 	public boolean apolloCooldowns = true;
 
+	@Switch(title = "Team Markers", description = "Like Lunar Client's Team View: an arrow over the heads of your teammates, through walls, in the colour the server picked for them. Look at a far away one to see who it is. Restart the game after turning it on.",
+		subcategory = "Lunar Features (Apollo)")
+	public boolean apolloTeams = true;
+
+	@Slider(title = "Team Marker Size (%)", description = "100 = the size in Lunar Client.",
+		subcategory = "Lunar Features (Apollo)", min = 50, max = 200, step = 5)
+	public int apolloTeamSize = 100;
+
+	@Switch(title = "Glow", description = "Colours the outline of players a server marks with Lunar Client's Glow: visible through walls, like a spectral arrow. Restart the game after turning it on.",
+		subcategory = "Lunar Features (Apollo)")
+	public boolean apolloGlow = true;
+
+	@Switch(title = "Colored Fire", description = "Flames on burning players in the colour the server picked for them (Lunar Client's Colored Fire). Restart the game after turning it on.",
+		subcategory = "Lunar Features (Apollo)")
+	public boolean apolloFire = true;
+
+	@Switch(title = "Nametags", description = "The lines servers send for over players' heads (Lunar Client's Nametags): clan or rank lines, or a different name. Restart the game after turning it on.",
+		subcategory = "Lunar Features (Apollo)")
+	public boolean apolloNametags = true;
+
 	public NexusClassicPage() {
 		super("nexus-classic-oneconfig.json", "Nexus Classic", Category.QOL);
 	}

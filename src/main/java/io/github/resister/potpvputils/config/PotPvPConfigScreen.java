@@ -150,6 +150,7 @@ public class PotPvPConfigScreen extends Screen {
 		}
 		if (this.rowsNote != null) {
 			int y = this.rows.isEmpty() ? this.rowsTop + 6 : this.rows.get(this.rows.size() - 1).y() + 24;
+			y = Math.min(y, this.height - 40); // small window: above Done, not behind it
 			String text = this.font.plainSubstrByWidth(this.rowsNote, this.width - 20);
 			graphics.text(this.font, text, this.width / 2 - this.font.width(text) / 2, y, 0xFFAAAAAA, true);
 		}

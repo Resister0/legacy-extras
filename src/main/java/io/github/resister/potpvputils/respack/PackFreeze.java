@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 // replaced while frames keep being drawn, and the scramble happens with or without the old Faster Pack Applying.
 // Now: when a reload starts in a world, the main thread waits until the reload is done (still running Minecraft's
 // main-thread tasks, so the reload can finish; no frames are drawn, so the screen holds the last frame), then tells
-// the world to rebuild all chunks (same as F3+A; method found by name, see rebuildChunks) so the old ones with wrong
+// the world to rebuild all chunks (same as F3+A) so the old ones with wrong
 // textures are never drawn.
 // We wait on the loading overlay's ReloadInstance, not the CompletableFuture: the future only completes from the
 // overlay's next frame, which would never come while we wait. Gives up after 20 s.
@@ -50,39 +50,11 @@ public final class PackFreeze {
 			System.currentTimeMillis() - start, rebuilt);
 	}
 
-	// F3+A's "reload all chunks". It was LevelRenderer.allChanged() up to 1.21.x but isn't in 26.x under that name,
-	// so try likely names. If none fits, log LevelRenderer's no-argument methods once, to find the right one.
-	private static Method rebuildMethod;
-	private static boolean rebuildLookedUp;
-
+	// F3+A's "reload all chunks". In 26.x it's on the LevelExtractor (it was LevelRenderer.allChanged() up to 1.21.x, and
+	// looking for it there never found anything). Minecraft does it too, but about a second later, when its loading screen fades.
 	private static boolean rebuildChunks(Minecraft mc) {
-		Object renderer = mc.levelRenderer;
-		if (!rebuildLookedUp) {
-			rebuildLookedUp = true;
-			String[] names = {"allChanged", "reloadAllChunks", "reloadAll", "invalidateAll", "invalidateAllSections",
-				"rebuildAll", "rebuildAllSections", "resetAllSections"};
-			for (String name : names) {
-				try {
-					rebuildMethod = renderer.getClass().getMethod(name);
-					break;
-				} catch (NoSuchMethodException ignored) {
-				}
-			}
-			if (rebuildMethod == null) {
-				StringBuilder list = new StringBuilder();
-				for (Method m : renderer.getClass().getMethods()) {
-					if (m.getParameterCount() == 0 && m.getReturnType() == void.class && m.getDeclaringClass() != Object.class) {
-						list.append(m.getName()).append(' ');
-					}
-				}
-				PotPvPUtils.LOGGER.info("1.8 Pack Freeze: no chunk reload method found. LevelRenderer methods: {}", list);
-			} else {
-				PotPvPUtils.LOGGER.info("1.8 Pack Freeze: chunk reload = LevelRenderer.{}", rebuildMethod.getName());
-			}
-		}
-		if (rebuildMethod == null) return false;
 		try {
-			rebuildMethod.invoke(renderer);
+			mc.levelExtractor.allChanged();
 			return true;
 		} catch (Throwable t) {
 			PotPvPUtils.LOGGER.info("1.8 Pack Freeze: chunk reload failed ({})", t.toString());
