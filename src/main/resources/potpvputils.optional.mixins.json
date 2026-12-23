@@ -5,6 +5,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"CustomPayloadTapMixin",
+		"EntityRenderStateMixin",
+		"EntityRendererApolloMixin",
+		"LivingEntityRendererApolloMixin",
+		"FlameFeatureRendererMixin",
 		"KeyMappingClickMixin",
 		"MobEffectColorMixin",
 		"ParticleColorMixin",

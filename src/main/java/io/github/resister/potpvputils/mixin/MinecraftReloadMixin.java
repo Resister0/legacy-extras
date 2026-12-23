@@ -4,6 +4,7 @@ import java.util.concurrent.CompletableFuture;
 
 import io.github.resister.potpvputils.respack.PackFreeze;
 import io.github.resister.potpvputils.ShinyPots;
+import io.github.resister.potpvputils.apollo.FireTextures;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,7 +20,10 @@ public abstract class MinecraftReloadMixin {
 		// Shiny Pots: build its shine again from the new glint texture once the reload is done
 		Minecraft mc = (Minecraft) (Object) this;
 		CompletableFuture<Void> reload = cir.getReturnValue();
-		if (reload != null) reload.thenRun(() -> mc.execute(ShinyPots::reset));
+		if (reload != null) reload.thenRun(() -> mc.execute(() -> {
+			ShinyPots.reset();
+			FireTextures.reset();
+		}));
 		PackFreeze.afterReloadStarted((Minecraft) (Object) this);
 	}
 }

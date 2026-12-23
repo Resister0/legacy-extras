@@ -41,7 +41,7 @@ import org.joml.Matrix4f;
 // (each one a google.protobuf.Any: 1 = type_url, 2 = value). Read straight off the network (CustomPayloadTapMixin, the
 // same way OverflowAnimations reads its Apollo combat messages), so it works whether or not another mod also listens.
 // Shown: waypoints (marker + name + distance), notifications (toast), cooldowns (icon + time left: renderHud here, or
-// OneConfig's HUD editor element with OneConfig). Nametags: later.
+// OneConfig's HUD editor element with OneConfig), team markers (Teams). Nametags: later.
 // The channel is also registered (so the server starts sending) unless another mod already did.
 public final class Apollo {
 
@@ -83,7 +83,8 @@ public final class Apollo {
 		// Off by default (on by default with OneConfig), since real Lunar Client already shows all of this. Only tell the
 		// server we speak Apollo when one of them is on (needs a restart), so nothing changes on Lunar Client.
 		if (PotPvPUtils.config == null
-			|| !(PotPvPUtils.config.apolloWaypoints || PotPvPUtils.config.apolloNotifications || PotPvPUtils.config.apolloCooldowns)) return;
+			|| !(PotPvPUtils.config.apolloWaypoints || PotPvPUtils.config.apolloNotifications || PotPvPUtils.config.apolloCooldowns
+				|| PotPvPUtils.config.apolloTeams || PotPvPUtils.config.apolloGlow || PotPvPUtils.config.apolloFire || PotPvPUtils.config.apolloNametags)) return;
 		try {
 			PayloadTypeRegistry.clientboundPlay().register(ApolloPayload.TYPE, ApolloPayload.CODEC);
 			ClientPlayNetworking.registerGlobalReceiver(ApolloPayload.TYPE, (payload, context) -> {
@@ -98,12 +99,15 @@ public final class Apollo {
 		net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents.START.register((handler, client) -> client.execute(Apollo::clear));
 		LevelRenderEvents.BEFORE_GIZMOS.register(context -> drawBoxes());
 		LevelRenderEvents.COLLECT_SUBMITS.register(Apollo::drawLabels);
+		LevelRenderEvents.COLLECT_SUBMITS.register(context -> Teams.draw(context.levelState().cameraRenderState, context.poseStack(), context.submitNodeCollector(), world));
 		HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("potpvputils", "apollo"), (graphics, delta) -> renderHud(graphics));
 	}
 
 	public static void clear() {
 		WAYPOINTS.clear();
 		COOLDOWNS.clear();
+		Teams.reset();
+		PlayerLooks.reset();
 		world = null;
 	}
 
@@ -136,16 +140,29 @@ public final class Apollo {
 				else if (t >>> 3 == 2) value = any.message();
 				else any.skip(t & 7);
 			}
-			if (type == null || value == null || !type.startsWith(PREFIX)) return;
-			switch (type.substring(PREFIX.length())) {
+			if (type == null || !type.startsWith(PREFIX)) return;
+			String name = type.substring(PREFIX.length());
+			if (value == null) {
+				// A message whose fields are all empty arrives without a value. That's normal for the resets and for a team
+				// with nobody in it; for anything else there is nothing to show.
+				if (!name.contains(".Reset") && !name.equals("team.v1.UpdateTeamMembersMessage")) return;
+				value = new Proto(new byte[0]);
+			}
+			if (PlayerLooks.handle(name, value)) return;
+			switch (name) {
 				case "player.v1.UpdatePlayerWorldMessage" -> {
 					world = firstString(value);
 				}
 				case "waypoint.v1.DisplayWaypointMessage" -> displayWaypoint(value);
 				case "waypoint.v1.RemoveWaypointMessage" -> WAYPOINTS.remove(firstString(value));
+				// Sent when you arrive from another server without a loading screen
+				case "waypoint.v1.ResetWaypointsMessage" -> WAYPOINTS.clear();
+				case "cooldown.v1.ResetCooldownsMessage" -> COOLDOWNS.clear();
 				case "notification.v1.DisplayNotificationMessage" -> notification(value);
 				case "cooldown.v1.DisplayCooldownMessage" -> cooldown(value);
 				case "cooldown.v1.RemoveCooldownMessage" -> COOLDOWNS.remove(firstString(value));
+				case "team.v1.UpdateTeamMembersMessage" -> Teams.handle(value);
+				case "team.v1.ResetTeamMembersMessage" -> Teams.reset();
 				default -> {
 					// Not shown (yet)
 				}

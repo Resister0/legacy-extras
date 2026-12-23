@@ -87,6 +87,15 @@ off on its own.
 - Nexus Classic settings, **Servers** page: every remembered server with **Forget**, and the switch to turn suggestions off.
 
 **Server features (Lunar's Apollo)**
+- **Team Markers** (like Lunar's Team View): an arrow over the heads of your teammates, in the colour the server picked
+  (green if it doesn't say), also through walls. A teammate who is far away has one too: aim at it to see who it is. The size
+  can be changed.
+- **Glow:** players a server marks get a coloured outline, like from a spectral arrow, also through walls.
+- **Colored Fire:** flames on burning players in the colour the server picked, whatever pack you use. The flames on your own
+  screen when you burn stay normal.
+- **Nametags:** the lines a server sends for over a player's head, such as their clan, instead of the plain name.
+- These four only show on servers that send them, and the server decides for whom. Off by default like the rest of this list,
+  on by default on OneClient; restart the game after turning one on.
 - Shows waypoints, notifications and ability cooldowns from servers that use Lunar's Apollo, for players who aren't on
   Lunar Client. Off by default, since Lunar Client already shows them; on by default on OneClient. The cooldowns are an
   element of OneClient's HUD editor there; elsewhere you place them with two sliders (Servers page).

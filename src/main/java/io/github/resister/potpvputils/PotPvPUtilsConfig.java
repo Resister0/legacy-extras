@@ -219,6 +219,26 @@ public class PotPvPUtilsConfig {
 		subcategory = "Lunar Features", min = 0, max = 100, step = 1)
 	public int cooldownsY = 65;
 
+	@Switch(title = "Team Markers", description = "Like Lunar Client's Team View: an arrow over the heads of your teammates, through walls, in the colour the server picked for them. Look at a far away one to see who it is. Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
+		subcategory = "Lunar Features")
+	public boolean apolloTeams = false;
+
+	@Slider(title = "Team Marker Size", description = "In percent (100 = the size in Lunar Client).",
+		subcategory = "Lunar Features", min = 50, max = 200, step = 5)
+	public int apolloTeamSize = 100;
+
+	@Switch(title = "Glow", description = "Colours the outline of players a server marks with Lunar Client's Glow: visible through walls, like a spectral arrow. Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
+		subcategory = "Lunar Features")
+	public boolean apolloGlow = false;
+
+	@Switch(title = "Colored Fire", description = "Flames on burning players in the colour the server picked for them (Lunar Client's Colored Fire). Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
+		subcategory = "Lunar Features")
+	public boolean apolloFire = false;
+
+	@Switch(title = "Nametags", description = "The lines servers send for over players' heads (Lunar Client's Nametags): clan or rank lines, or a different name. Lunar Client shows them itself, so it's off there by default; on OneClient it's on. Restart the game after turning it on.",
+		subcategory = "Lunar Features")
+	public boolean apolloNametags = false;
+
 	// ---------- Hurt Camera ----------
 
 	@Slider(title = "Hurt Camera Intensity", description = "How much the screen shakes when you take damage. Vanilla is 14, 0 turns it off. (Minecraft's own Damage Tilt setting still multiplies this.)",
@@ -255,7 +275,7 @@ public class PotPvPUtilsConfig {
 
 	// Settings that are on by default when OneConfig is there (OneClient), as in the old OneClient edition (1.0.21).
 	// Lunar Client has its own pause menu Multiplayer button, pack organizer and Apollo, so they're off there.
-	public static final String[] ONECONFIG_DEFAULTS_ON = {"serverListButton", "packManager", "apolloWaypoints", "apolloNotifications", "apolloCooldowns"};
+	public static final String[] ONECONFIG_DEFAULTS_ON = {"serverListButton", "packManager", "apolloWaypoints", "apolloNotifications", "apolloCooldowns", "apolloTeams", "apolloGlow", "apolloFire", "apolloNametags"};
 
 	// The old OneClient edition's key binds (OneConfig binds, "keyCodes" like "key.keyboard.b"), moved to the normal
 	// key binds on the first tick (Keys.importOldKeys). Null = nothing to move.
