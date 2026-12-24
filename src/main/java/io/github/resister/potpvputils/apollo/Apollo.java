@@ -41,8 +41,9 @@ import org.joml.Matrix4f;
 // (each one a google.protobuf.Any: 1 = type_url, 2 = value). Read straight off the network (CustomPayloadTapMixin, the
 // same way OverflowAnimations reads its Apollo combat messages), so it works whether or not another mod also listens.
 // Shown: waypoints (marker + name + distance), notifications (toast), cooldowns (icon + time left: renderHud here, or
-// OneConfig's HUD editor element with OneConfig), team markers (Teams). Nametags: later.
-// The channel is also registered (so the server starts sending) unless another mod already did.
+// OneConfig's HUD editor element with OneConfig), team markers (Teams), glow, coloured fire and nametags (PlayerLooks).
+// The channel is also registered (so the server starts sending) unless another mod already did. What PolyPlus shows itself
+// is left to it (PolyPlus).
 public final class Apollo {
 
 	private static final Identifier CHANNEL = Identifier.fromNamespaceAndPath("lunar", "apollo");
@@ -79,20 +80,49 @@ public final class Apollo {
 	private Apollo() {
 	}
 
+	// The server only sends Apollo messages when a mod listens on its channel. What arrives is read by tap(), so whose
+	// listener it is doesn't matter; ours does nothing.
+	private static volatile boolean othersChannel, listening;
+
+	private static void claim() {
+		try {
+			PayloadTypeRegistry.clientboundPlay().register(ApolloPayload.TYPE, ApolloPayload.CODEC);
+			listen();
+		} catch (Throwable t) {
+			othersChannel = true;
+			PotPvPUtils.LOGGER.info("Apollo: another mod has lunar:apollo ({}), reading along", t.getMessage());
+		}
+	}
+
+	// On every join: PolyPlus doesn't listen while its Lunar support is off. Does nothing when someone already listens.
+	private static void listen() {
+		if (listening) return;
+		try {
+			listening = ClientPlayNetworking.registerGlobalReceiver(new CustomPacketPayload.Type<CustomPacketPayload>(ApolloPayload.TYPE.id()), (payload, context) -> {
+				// handled by tap()
+			});
+		} catch (Throwable t) {
+			PotPvPUtils.LOGGER.warn("Apollo: can't listen on lunar:apollo ({})", t.toString());
+		}
+	}
+
+	// Free again before the next join, so PolyPlus can take it when it was switched on in the meantime
+	private static void unlisten() {
+		if (!othersChannel || !listening) return;
+		ClientPlayNetworking.unregisterGlobalReceiver(ApolloPayload.TYPE.id());
+		listening = false;
+	}
+
 	public static void register() {
 		// Off by default (on by default with OneConfig), since real Lunar Client already shows all of this. Only tell the
 		// server we speak Apollo when one of them is on (needs a restart), so nothing changes on Lunar Client.
 		if (PotPvPUtils.config == null
 			|| !(PotPvPUtils.config.apolloWaypoints || PotPvPUtils.config.apolloNotifications || PotPvPUtils.config.apolloCooldowns
 				|| PotPvPUtils.config.apolloTeams || PotPvPUtils.config.apolloGlow || PotPvPUtils.config.apolloFire || PotPvPUtils.config.apolloNametags)) return;
-		try {
-			PayloadTypeRegistry.clientboundPlay().register(ApolloPayload.TYPE, ApolloPayload.CODEC);
-			ClientPlayNetworking.registerGlobalReceiver(ApolloPayload.TYPE, (payload, context) -> {
-				// handled by tap()
-			});
-		} catch (Throwable t) {
-			PotPvPUtils.LOGGER.info("Apollo: lunar:apollo is already registered by another mod ({}), only reading it", t.getMessage());
-		}
+		// Only once every mod has started: PolyPlus gives up on all its server features when the channel is taken before it
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STARTED.register(client -> claim());
+		net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationConnectionEvents.START.register((handler, client) -> listen());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> unlisten());
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> client.execute(Apollo::clear));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(Apollo::clear));
 		// Proxy server switch (/server, lobby -> game server): the client goes back to the configuration phase
@@ -221,7 +251,7 @@ public final class Apollo {
 	}
 
 	private static void notification(Proto m) {
-		if (PotPvPUtils.config != null && !PotPvPUtils.config.apolloNotifications) return;
+		if (PotPvPUtils.config != null && !PotPvPUtils.config.apolloNotifications || PolyPlus.showsNotifications()) return;
 		String title = "", description = "";
 		while (m.more()) {
 			int t = m.tag();
@@ -280,7 +310,7 @@ public final class Apollo {
 	// oneconfig package draws the same row where the player put it in the HUD editor instead.
 	private static void renderHud(GuiGraphicsExtractor graphics) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || PotPvPUtils.config == null || PotPvPUtils.oneConfigHud || !PotPvPUtils.config.apolloCooldowns) return;
+		if (mc.player == null || PotPvPUtils.config == null || PotPvPUtils.oneConfigHud || !PotPvPUtils.config.apolloCooldowns || PolyPlus.showsCooldowns()) return;
 		int count = cooldownCount();
 		if (count == 0) return;
 		int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
@@ -296,7 +326,7 @@ public final class Apollo {
 	// glued to the spot instead of being a picture re-placed on the HUD every frame (that's what made them twitch).
 	private static void drawLabels(LevelSubmitContext context) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null || PotPvPUtils.config == null || !PotPvPUtils.config.apolloWaypoints || WAYPOINTS.isEmpty()) return;
+		if (mc.player == null || mc.level == null || PotPvPUtils.config == null || !PotPvPUtils.config.apolloWaypoints || PolyPlus.showsWaypoints() || WAYPOINTS.isEmpty()) return;
 		CameraRenderState camera = context.levelState().cameraRenderState;
 		if (camera == null || !camera.initialized || camera.pos == null || camera.orientation == null) return;
 		Vec3 cam = camera.pos;
@@ -356,7 +386,7 @@ public final class Apollo {
 	// wobble), on top of blocks like Lunar's. Added on the render thread each frame (LevelRenderEvents.BEFORE_GIZMOS).
 	private static void drawBoxes() {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null || PotPvPUtils.config == null || !PotPvPUtils.config.apolloWaypoints || WAYPOINTS.isEmpty()) return;
+		if (mc.player == null || mc.level == null || PotPvPUtils.config == null || !PotPvPUtils.config.apolloWaypoints || PolyPlus.showsWaypoints() || WAYPOINTS.isEmpty()) return;
 		try (Gizmos.TemporaryCollection collection = mc.levelRenderer.collectPerFrameRenderThreadGizmos()) {
 			for (Waypoint wp : WAYPOINTS.values()) {
 				if (!visible(wp)) continue;

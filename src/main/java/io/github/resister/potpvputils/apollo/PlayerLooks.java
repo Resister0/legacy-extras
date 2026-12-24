@@ -26,7 +26,7 @@ public final class PlayerLooks {
 	// ---------- the mod's settings ----------
 
 	private static boolean glowOn() {
-		return PotPvPUtils.config != null && PotPvPUtils.config.apolloGlow;
+		return PotPvPUtils.config != null && PotPvPUtils.config.apolloGlow && !PolyPlus.showsPlayerLooks();
 	}
 
 	private static boolean fireOn() {
@@ -34,7 +34,7 @@ public final class PlayerLooks {
 	}
 
 	private static boolean nametagsOn() {
-		return PotPvPUtils.config != null && PotPvPUtils.config.apolloNametags;
+		return PotPvPUtils.config != null && PotPvPUtils.config.apolloNametags && !PolyPlus.showsPlayerLooks();
 	}
 
 	// ---------- what the server said ----------

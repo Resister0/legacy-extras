@@ -33,7 +33,7 @@ public final class Teams {
 	// ---------- the mod's settings ----------
 
 	static boolean enabled() {
-		return PotPvPUtils.config != null && PotPvPUtils.config.apolloTeams;
+		return PotPvPUtils.config != null && PotPvPUtils.config.apolloTeams && !PolyPlus.showsTeams();
 	}
 
 	private static float size() {
