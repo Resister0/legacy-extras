@@ -99,6 +99,7 @@ off on its own.
 - Shows waypoints, notifications and ability cooldowns from servers that use Lunar's Apollo, for players who aren't on
   Lunar Client. Off by default, since Lunar Client already shows them; on by default on OneClient. The cooldowns are an
   element of OneClient's HUD editor there; elsewhere you place them with two sliders (Servers page).
+- With PolyPlus (part of OneClient) nothing shows twice: what PolyPlus shows itself is left to it, the rest comes from here.
 
 ## Install
 

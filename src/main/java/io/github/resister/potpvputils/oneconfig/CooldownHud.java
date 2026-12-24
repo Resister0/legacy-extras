@@ -2,6 +2,7 @@ package io.github.resister.potpvputils.oneconfig;
 
 import io.github.resister.potpvputils.PotPvPUtils;
 import io.github.resister.potpvputils.apollo.Apollo;
+import io.github.resister.potpvputils.apollo.PolyPlus;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.polyfrost.oneconfig.api.hud.v1.Hud;
 import org.polyfrost.oneconfig.api.hud.v1.HudManager;
@@ -47,7 +48,7 @@ public class CooldownHud extends LegacyHud {
 
 	@Override
 	public boolean shouldShow() {
-		if (PotPvPUtils.config != null && !PotPvPUtils.config.apolloCooldowns) return false;
+		if (PotPvPUtils.config != null && !PotPvPUtils.config.apolloCooldowns || PolyPlus.showsCooldowns()) return false;
 		return Apollo.cooldownCount() > 0 || editing();
 	}
 
